@@ -19,13 +19,55 @@ config/icon="res://icon.svg"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/size/viewport_width=1152
+window/size/viewport_height=648
+
+[input]
+
+move_up={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":87), Object(InputEventJoypadButton,"button_index":12)] }
+move_down={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":83), Object(InputEventJoypadButton,"button_index":13)] }
+move_left={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":65), Object(InputEventJoypadButton,"button_index":14)] }
+move_right={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":68), Object(InputEventJoypadButton,"button_index":15)] }
+purify={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":32)] }
+rally_bell={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":81)] }
+open_lore={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":76)] }
+close_modal={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":4194305)] }
+toggle_touch_controls={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":84)] }
+restart_run={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":82)] }
+lore_tab_next={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":4194321)] }
+lore_tab_prev={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":4194319)] }
 
 [physics]
 
-3d/physics_engine="Jolt Physics"
+; Pure 2D game — no 3D physics engine required.
+
+[layer_names]
+
+2d_physics/layer_1="World"
+2d_physics/layer_2="Actors"
+2d_physics/layer_3="AuraFields"
+2d_physics/layer_4="Structures"
+2d_physics/layer_5="Dharmapalas"
+
+[autoload]
+
+; Autoload names deliberately DIFFER from their script class_names. When an
+; autoload name collides with a class_name, GDScript resolves the identifier to
+; the class (a static) in value position, so `x = DayNightCycle` fails with
+; "cannot be assigned" and `DayNightCycle.method()` calls a non-static method
+; on the class. Distinct names keep both usable:
+;   GameClock  -> the live DayNightCycle instance  (class_name DayNightCycle for types/enums)
+;   PhaseManager -> the live MonasteryPhaseManager instance
+;   TempleAudio  -> the live MonasteryAudio instance
+; EventBus is listed FIRST so later autoloads can connect to it in their _ready().
+; NB: the leading "*" prefix marks each autoload ENABLED; without it the entry
+; is registered but disabled and its name never becomes a global identifier.
+EventBus="*res://scripts/autoload/event_bus.gd"
+GameClock="*res://scripts/day_night_cycle.gd"
+PhaseManager="*res://scripts/monastery_phase_manager.gd"
+TempleAudio="*res://scripts/audio_manager.gd"
 
 [rendering]
 
-rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

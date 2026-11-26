@@ -1,4 +1,4 @@
-class_name MonasterySite
+﻿class_name MonasterySite
 extends Area2D
 
 ## Interactive construction and foundation site for Samye Monastery.
@@ -23,9 +23,9 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 
 	if phase_manager == null:
-		phase_manager = get_tree().root.find_child("MonasteryPhaseManager", true, false) as MonasteryPhaseManager
+		phase_manager = PhaseManager
 	if cycle_timer == null:
-		cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+		cycle_timer = GameClock
 
 	if phase_manager:
 		phase_manager.foundation_progress_updated.connect(_on_foundation_updated)

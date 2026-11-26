@@ -1,4 +1,4 @@
-class_name ResourceNode
+﻿class_name ResourceNode
 extends Area2D
 
 ## Natural resource deposit (Sacred Himalayan Cedar Grove for Timber or Sandstone Quarry for Stone).
@@ -46,7 +46,7 @@ func _ready() -> void:
 	_ensure_collision_shape()
 	_load_resource_textures()
 
-	cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+	cycle_timer = GameClock
 	if cycle_timer:
 		cycle_timer.day_started.connect(_on_day_started)
 
@@ -144,7 +144,7 @@ func _draw() -> void:
 	if is_rally_priority:
 		var r_pulse := node_radius * 1.25 + sin(sway_phase * 3.0) * 5.0
 		draw_arc(Vector2(0, 6), r_pulse, 0.0, TAU, 36, Color(1.0, 0.88, 0.25, 0.85), 2.5)
-		draw_string(ThemeDB.fallback_font, Vector2(-90, -node_radius - 32.0), "🔔 RALLY HARVEST", HORIZONTAL_ALIGNMENT_CENTER, 180, 11, Color(1.0, 0.92, 0.35))
+		draw_string(ThemeDB.fallback_font, Vector2(-90, -node_radius - 32.0), "ðŸ”” RALLY HARVEST", HORIZONTAL_ALIGNMENT_CENTER, 180, 11, Color(1.0, 0.92, 0.35))
 
 	if active_tex != null:
 		var stage_scale := 1.0

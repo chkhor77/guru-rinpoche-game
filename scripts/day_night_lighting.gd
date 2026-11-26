@@ -1,4 +1,4 @@
-class_name DayNightLighting
+﻿class_name DayNightLighting
 extends CanvasModulate
 
 ## Smoothly tints ambient lighting between Day and Night using a Gradient
@@ -26,7 +26,7 @@ extends CanvasModulate
 
 func _ready() -> void:
 	if cycle_timer == null:
-		cycle_timer = get_node_or_null("../DayNightCycle") as DayNightCycle
+		cycle_timer = GameClock
 
 	if cycle_timer:
 		cycle_timer.time_updated.connect(_on_time_updated)

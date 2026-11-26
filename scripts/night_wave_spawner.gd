@@ -1,4 +1,4 @@
-class_name NightWaveSpawner
+﻿class_name NightWaveSpawner
 extends Node
 
 ## Spawns wrathful wilderness spirits when Night falls over Samye Monastery.
@@ -17,7 +17,7 @@ func _ready() -> void:
 	CorruptedSpirit.roll_random_archetype_pair()
 
 	if cycle_timer == null:
-		cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+		cycle_timer = GameClock
 
 	if cycle_timer:
 		cycle_timer.night_started.connect(_on_night_started)

@@ -1,4 +1,4 @@
-class_name Stupa
+﻿class_name Stupa
 extends Area2D
 
 ## Sacred Buddhist Stupa (Chorten) where subjugated Dharmapalas reside.
@@ -29,7 +29,7 @@ func _ready() -> void:
 	stupa_iso_tex = ModelTextures.get_tex(ModelTextures.STUPA_ISOMETRIC)
 	_setup_sanctuary_light()
 
-	_cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+	_cycle_timer = GameClock
 	if _cycle_timer:
 		_cycle_timer.day_started.connect(_on_dawn_stone_guardian_repair)
 		_cycle_timer.phase_changed.connect(_on_phase_changed_light)
@@ -82,7 +82,7 @@ func register_ascended_dharmapala(archetype: int = 0) -> void:
 	ascension_pulse_time = 0.0
 
 	if is_inside_tree():
-		var phase_mgr := get_tree().root.find_child("MonasteryPhaseManager", true, false) as MonasteryPhaseManager
+		var phase_mgr := PhaseManager
 		if phase_mgr:
 			phase_mgr.restore_sanctity(8.0)
 
@@ -117,13 +117,13 @@ func get_stone_guardian_armor_multiplier() -> float:
 func get_active_boons_summary() -> String:
 	var parts: PackedStringArray = []
 	if int(cleansed_by_archetype.get(0, 0)) > 0:
-		parts.append("☁️ Clear Sky (%d)" % int(cleansed_by_archetype.get(0, 0)))
+		parts.append("â˜ï¸ Clear Sky (%d)" % int(cleansed_by_archetype.get(0, 0)))
 	if int(cleansed_by_archetype.get(1, 0)) > 0:
-		parts.append("🔥 Courage Flame +%d%%" % int(roundf((get_courage_flame_speed_multiplier() - 1.0) * 100.0)))
+		parts.append("ðŸ”¥ Courage Flame +%d%%" % int(roundf((get_courage_flame_speed_multiplier() - 1.0) * 100.0)))
 	if int(cleansed_by_archetype.get(2, 0)) > 0:
-		parts.append("🔮 Cave Light (-28% Spirit Spd)")
+		parts.append("ðŸ”® Cave Light (-28% Spirit Spd)")
 	if int(cleansed_by_archetype.get(3, 0)) > 0:
-		parts.append("🪨 Stone Armor (-30% Dmg)")
+		parts.append("ðŸª¨ Stone Armor (-30% Dmg)")
 	if parts.is_empty():
 		return "Dharmapala Boons: None yet (Cleanse spirits & guide to Stupa)"
 	return "Dharmapala Boons: " + " | ".join(parts)

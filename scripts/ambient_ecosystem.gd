@@ -1,4 +1,4 @@
-class_name AmbientEcosystem
+﻿class_name AmbientEcosystem
 extends Node2D
 
 ## Realistic Day & Night Ambient Ecosystem for Samye Monastery:
@@ -36,7 +36,7 @@ var night_wisps: Array[Dictionary] = []
 
 func _ready() -> void:
 	z_index = 20
-	cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+	cycle_timer = GameClock
 	if cycle_timer:
 		cycle_timer.phase_changed.connect(_on_phase_changed)
 		is_night_phase = (cycle_timer.current_phase == DayNightCycle.Phase.NIGHT)

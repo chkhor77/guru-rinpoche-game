@@ -1,4 +1,4 @@
-class_name CorruptedSpirit
+﻿class_name CorruptedSpirit
 extends CharacterBody2D
 
 ## Wilderness Spirit with 4 distinct Spirit Archetypes and Dual-Appearance 4-Directional Turnaround Sprites:
@@ -102,7 +102,7 @@ func _ready() -> void:
 		corruption.cleansed.connect(_on_cleansed)
 		corruption.corruption_changed.connect(_on_corruption_changed)
 
-	cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+	cycle_timer = GameClock
 	if cycle_timer:
 		cycle_timer.phase_changed.connect(_on_phase_changed)
 		_update_phase_visibility(cycle_timer.current_phase)
@@ -457,7 +457,7 @@ func _draw_archetype_attack_effect() -> void:
 	var t := hover_phase * 1.6
 	match spirit_archetype:
 		SpiritArchetype.MIST_DEMON:
-			# Modal Ability: "Creates Fog · Hides Pathways · Swirling Mist Illusions"
+			# Modal Ability: "Creates Fog Â· Hides Pathways Â· Swirling Mist Illusions"
 			for i in range(4):
 				var frac := float(i + 1) / 4.0
 				var puff_pos := attack_target_offset * frac + Vector2(cos(t + i * 1.5) * 10.0, sin(t * 1.3 + i) * 7.0)
@@ -465,7 +465,7 @@ func _draw_archetype_attack_effect() -> void:
 				draw_arc(puff_pos, 12.0 + frac * 6.0, t + i, t + i + PI * 1.2, 16, Color(0.82, 0.84, 0.96, 0.55), 2.0)
 
 		SpiritArchetype.FIRE_IMP:
-			# Modal Ability: "Uncontrolled Sparks · Runs Wildly · Reacts Strongly to Frustration"
+			# Modal Ability: "Uncontrolled Sparks Â· Runs Wildly Â· Reacts Strongly to Frustration"
 			draw_circle(Vector2(0, -10), 26.0 + sin(t * 3.0) * 4.0, Color(0.95, 0.32, 0.12, 0.28))
 			for i in range(6):
 				var spark_phase := fmod(t * 2.2 + float(i) * 0.6, 1.0)
@@ -476,7 +476,7 @@ func _draw_archetype_attack_effect() -> void:
 				draw_circle(sp_pos, 2.2, Color(1.0, 0.92, 0.35, 0.95))
 
 		SpiritArchetype.SHADOW_CAVE:
-			# Modal Ability: "Creates Darker Shadows · Unstable Crystal Energy · Cracked Lantern"
+			# Modal Ability: "Creates Darker Shadows Â· Unstable Crystal Energy Â· Cracked Lantern"
 			draw_circle(Vector2(0, -8), 28.0, Color(0.14, 0.08, 0.24, 0.42))
 			var prev := Vector2(0, -8)
 			for seg in range(1, 5):
@@ -487,7 +487,7 @@ func _draw_archetype_attack_effect() -> void:
 				prev = next_pt
 
 		SpiritArchetype.STONE_GIANT:
-			# Modal Ability: "Cracked Stone Hammer · Rubble & Fallen Stones · Moves Slowly with Great Force"
+			# Modal Ability: "Cracked Stone Hammer Â· Rubble & Fallen Stones Â· Moves Slowly with Great Force"
 			var slam := absf(sin(t * 1.8))
 			var ring_r := 16.0 + slam * 28.0
 			draw_arc(attack_target_offset * 0.6, ring_r, 0.0, TAU, 24, Color(0.62, 0.56, 0.46, (1.0 - slam) * 0.85), 3.0)

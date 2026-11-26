@@ -15,8 +15,11 @@ signal night_started(day_number: int)
 signal time_updated(normalized_phase_time: float, seconds_left: float)
 
 @export_group("Durations (Seconds)")
-@export var day_duration: float = 120.0
-@export var night_duration: float = 60.0
+## Canonical phase durations. As an autoload there is no per-scene override, so
+## these defaults ARE the gameplay pacing (promoted from the old scene override
+## that set day=45.0 / night=30.0 on node_2d.tscn).
+@export var day_duration: float = 45.0
+@export var night_duration: float = 30.0
 
 @export_group("Cycle State")
 @export var auto_start: bool = true
@@ -33,6 +36,10 @@ func _ready() -> void:
 	current_phase = start_phase
 	if auto_start:
 		start_cycle()
+
+	# Expose the safe dawn-restore path to UI-layer requesters via the EventBus.
+	# EventBus is listed first in [autoload] so it already exists at this point.
+	EventBus.player_requested_dawn_restore.connect(force_dawn)
 
 
 func _process(delta: float) -> void:
@@ -106,4 +113,14 @@ func is_day() -> bool:
 
 func is_night() -> bool:
 	return current_phase == Phase.NIGHT
+
+
+## Centralized, safe entry point for "it is now dawn."
+## Mutates phase state and emits the cycle's own signals via _emit_phase_start(),
+## so no external node ever mutates cycle internals or re-emits its signals.
+## Called by GameState in response to EventBus.player_requested_dawn_restore.
+func force_dawn() -> void:
+	current_phase = Phase.DAY
+	elapsed_phase_time = 0.0
+	_emit_phase_start()
 

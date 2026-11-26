@@ -1,4 +1,4 @@
-class_name TacticalOverlay
+﻿class_name TacticalOverlay
 extends Control
 
 ## Tactical HUD Overlay & Cross-Platform Touch Controller for Samye Monastery:
@@ -28,7 +28,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	touch_controls_visible = DisplayServer.is_touchscreen_available()
-	_cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+	_cycle_timer = GameClock
 	if _cycle_timer:
 		_cycle_timer.day_started.connect(func(_day: int) -> void:
 			active_raid_alerts.clear()
@@ -53,7 +53,7 @@ func _build_touch_buttons() -> void:
 	touch_btn_container.offset_bottom = -24.0
 	add_child(touch_btn_container)
 
-	chant_btn = _create_styled_touch_button("☸️ Chant / Purify", Color(0.95, 0.78, 0.22))
+	chant_btn = _create_styled_touch_button("â˜¸ï¸ Chant / Purify", Color(0.95, 0.78, 0.22))
 	chant_btn.pressed.connect(func() -> void:
 		var player := get_tree().get_first_node_in_group("player") as GuruPlayer
 		if player:
@@ -61,7 +61,7 @@ func _build_touch_buttons() -> void:
 	)
 	touch_btn_container.add_child(chant_btn)
 
-	rally_btn = _create_styled_touch_button("🔔 Rally Monks [Q]", Color(0.35, 0.82, 0.95))
+	rally_btn = _create_styled_touch_button("ðŸ”” Rally Monks [Q]", Color(0.35, 0.82, 0.95))
 	rally_btn.pressed.connect(func() -> void:
 		var player := get_tree().get_first_node_in_group("player") as GuruPlayer
 		if player:
@@ -69,7 +69,7 @@ func _build_touch_buttons() -> void:
 	)
 	touch_btn_container.add_child(rally_btn)
 
-	lore_btn = _create_styled_touch_button("📜 Models [L]", Color(0.85, 0.65, 0.98))
+	lore_btn = _create_styled_touch_button("ðŸ“œ Models [L]", Color(0.85, 0.65, 0.98))
 	lore_btn.pressed.connect(func() -> void:
 		var modal := get_parent().get_node_or_null("SacredLoreModal") as SacredLoreModal
 		if modal:
@@ -108,8 +108,7 @@ func toggle_touch_controls() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
-		var ke := event as InputEventKey
-		if ke.pressed and not ke.echo and ke.physical_keycode == KEY_T:
+		if event.pressed and not event.echo and event.is_action("toggle_touch_controls"):
 			toggle_touch_controls()
 			get_viewport().set_input_as_handled()
 			return
@@ -178,7 +177,7 @@ func _collect_raid_alerts() -> void:
 		return
 
 	if _cycle_timer == null:
-		_cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+		_cycle_timer = GameClock
 	if _cycle_timer and not _cycle_timer.is_night():
 		return
 
@@ -200,7 +199,7 @@ func _collect_raid_alerts() -> void:
 				active_raid_alerts.append({
 					"screen_pos": screen_pos,
 					"dir": (screen_pos - center_screen).normalized(),
-					"label": "⚠️ %s Under Attack!" % short_name,
+					"label": "âš ï¸ %s Under Attack!" % short_name,
 					"color": Color(1.0, 0.38, 0.30, 0.95)
 				})
 
@@ -215,7 +214,7 @@ func _collect_raid_alerts() -> void:
 					active_raid_alerts.append({
 						"screen_pos": sp_screen,
 						"dir": (sp_screen - center_screen).normalized(),
-						"label": "☁️ Spirit Sighted",
+						"label": "â˜ï¸ Spirit Sighted",
 						"color": Color(0.55, 0.88, 1.0, 0.88)
 					})
 

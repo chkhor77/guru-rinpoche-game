@@ -1,4 +1,4 @@
-class_name PurificationAura
+﻿class_name PurificationAura
 extends Area2D
 
 ## 2D collision sphere that projects Guru Rinpoche's purification aura.
@@ -31,7 +31,7 @@ func _ready() -> void:
 	_ensure_collision_shape()
 
 	if cycle_timer == null:
-		cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+		cycle_timer = GameClock
 
 	if cycle_timer:
 		cycle_timer.phase_changed.connect(_on_phase_changed)

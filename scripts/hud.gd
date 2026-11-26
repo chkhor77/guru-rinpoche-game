@@ -1,4 +1,4 @@
-class_name MonasteryHUD
+﻿class_name MonasteryHUD
 extends CanvasLayer
 
 ## Event-driven HUD for Samye Monastery.
@@ -26,9 +26,9 @@ var karmic_eclipse_overlay: PanelContainer = null
 
 func _ready() -> void:
 	if cycle_timer == null:
-		cycle_timer = get_node_or_null("../DayNightCycle") as DayNightCycle
+		cycle_timer = GameClock
 	if phase_manager == null:
-		phase_manager = get_node_or_null("../MonasteryPhaseManager") as MonasteryPhaseManager
+		phase_manager = PhaseManager
 
 	_setup_portrait_and_lore_ui()
 	_setup_ceremonial_and_eclipse_overlays()
@@ -126,7 +126,7 @@ func _setup_portrait_and_lore_ui() -> void:
 		vbox.add_child(boons_label)
 
 		var lore_btn := Button.new()
-		lore_btn.text = "📜 Inspect Sacred Models & Resource Sheets [L / TAB]"
+		lore_btn.text = "ðŸ“œ Inspect Sacred Models & Resource Sheets [L / TAB]"
 		lore_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lore_btn.custom_minimum_size = Vector2(0, 22)
 		lore_btn.add_theme_font_size_override("font_size", 11)
@@ -198,7 +198,7 @@ func _setup_ceremonial_and_eclipse_overlays() -> void:
 	karmic_eclipse_overlay.add_child(evbox)
 
 	var title_lbl := Label.new()
-	title_lbl.text = "🌒 KARMIC ECLIPSE — SANCTITY DEPLETED"
+	title_lbl.text = "ðŸŒ’ KARMIC ECLIPSE â€” SANCTITY DEPLETED"
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_lbl.add_theme_font_size_override("font_size", 20)
 	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.42))
@@ -217,13 +217,13 @@ func _setup_ceremonial_and_eclipse_overlays() -> void:
 	evbox.add_child(btn_row)
 
 	var restore_btn := Button.new()
-	restore_btn.text = "🧘 Meditate & Restore Dawn (Keep Temples)"
+	restore_btn.text = "ðŸ§˜ Meditate & Restore Dawn (Keep Temples)"
 	restore_btn.custom_minimum_size = Vector2(230, 40)
 	restore_btn.pressed.connect(_on_meditate_restore_dawn)
 	btn_row.add_child(restore_btn)
 
 	var restart_btn := Button.new()
-	restart_btn.text = "☸️ New Karmic Cycle (Day 1)"
+	restart_btn.text = "â˜¸ï¸ New Karmic Cycle (Day 1)"
 	restart_btn.custom_minimum_size = Vector2(200, 40)
 	restart_btn.pressed.connect(_on_new_karmic_cycle)
 	btn_row.add_child(restart_btn)
@@ -248,9 +248,9 @@ func _show_ceremonial_banner(phase: DayNightCycle.Phase) -> void:
 		return
 	var day_num := cycle_timer.current_day if cycle_timer else 1
 	if phase == DayNightCycle.Phase.DAY:
-		ceremonial_label.text = "☀️ DAWN OF DAY %d — CRAFTSMEN AWAKEN" % day_num
+		ceremonial_label.text = "â˜€ï¸ DAWN OF DAY %d â€” CRAFTSMEN AWAKEN" % day_num
 	else:
-		ceremonial_label.text = "🌙 NIGHT %d FALLS — SUBJUGATE THE WRATHFUL SPIRITS" % day_num
+		ceremonial_label.text = "ðŸŒ™ NIGHT %d FALLS â€” SUBJUGATE THE WRATHFUL SPIRITS" % day_num
 
 	ceremonial_banner.modulate.a = 0.0
 	var tw := create_tween()
@@ -262,14 +262,14 @@ func _show_ceremonial_banner(phase: DayNightCycle.Phase) -> void:
 func _update_phase_text(phase: DayNightCycle.Phase) -> void:
 	var phase_name := "Day (Workers Building)" if phase == DayNightCycle.Phase.DAY else "Night (Spirits Attacking!)"
 	var day_num := cycle_timer.current_day if cycle_timer else 1
-	phase_label.text = "Day %d — %s" % [day_num, phase_name]
+	phase_label.text = "Day %d â€” %s" % [day_num, phase_name]
 
 	if controls_label:
 		if phase == DayNightCycle.Phase.DAY:
-			controls_label.text = "[WASD] Move · [SPACE] Mantra (2x) · [Q] Rally · [L] Models · [T] Touch"
+			controls_label.text = "[WASD] Move Â· [SPACE] Mantra (2x) Â· [Q] Rally Â· [L] Models Â· [T] Touch"
 			controls_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.45, 0.95))
 		else:
-			controls_label.text = "[WASD] Move · [SPACE] Cleanse · [Q] Rally · [L] Models · [T] Touch"
+			controls_label.text = "[WASD] Move Â· [SPACE] Cleanse Â· [Q] Rally Â· [L] Models Â· [T] Touch"
 			controls_label.add_theme_color_override("font_color", Color(0.45, 0.88, 1.0, 0.95))
 
 
@@ -304,11 +304,10 @@ func _on_meditate_restore_dawn() -> void:
 		var sp := s_node as CorruptedSpirit
 		if sp and not sp.is_subjugated:
 			sp.queue_free()
-	if cycle_timer:
-		cycle_timer.current_phase = DayNightCycle.Phase.DAY
-		cycle_timer.elapsed_phase_time = 0.0
-		cycle_timer.phase_changed.emit(DayNightCycle.Phase.DAY)
-		cycle_timer.day_started.emit(cycle_timer.current_day)
+	# C5: never mutate cycle internals or re-emit another node's signals.
+	# Declare intent via the EventBus; GameClock (DayNightCycle) listens and
+	# performs force_dawn(), which emits phase_changed/day_started correctly.
+	EventBus.player_requested_dawn_restore.emit()
 
 
 func _on_new_karmic_cycle() -> void:
@@ -322,6 +321,6 @@ func _refresh_sanctity_and_protectors() -> void:
 	var practicing_count: int = stupa.practicing_count if stupa else 0
 	var sanct_val := phase_manager.current_sanctity if phase_manager else 100.0
 	var max_s := phase_manager.max_sanctity if phase_manager else 100.0
-	sanctity_label.text = "Sanctity: %d / %d | 🛕 Stupa Protectors: %d" % [int(sanct_val), int(max_s), practicing_count]
+	sanctity_label.text = "Sanctity: %d / %d | ðŸ›• Stupa Protectors: %d" % [int(sanct_val), int(max_s), practicing_count]
 	if boons_label and stupa:
 		boons_label.text = stupa.get_active_boons_summary()

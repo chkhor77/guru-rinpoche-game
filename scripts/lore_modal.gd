@@ -1,4 +1,4 @@
-class_name SacredLoreModal
+﻿class_name SacredLoreModal
 extends Control
 
 ## Interactive Sacred Lore & Model Reference Modal powered by the `samye-visual-models` skill.
@@ -11,9 +11,9 @@ extends Control
 ##   6. Clear Sky Guardian (After Cleansing)
 ##   7. Wrathful Fire Imp (Before Cleansing)
 ##   8. Fire Imp / Courage Flame Guardian (After Cleansing)
-##   9. Shadow Cave Demon — Wrathful (Before Cleansing)
+##   9. Shadow Cave Demon â€” Wrathful (Before Cleansing)
 ##  10. Shadow Cave / Cave Light Guardian (After Cleansing)
-##  11. Stone Giant Demon — Wrathful (Before Cleansing)
+##  11. Stone Giant Demon â€” Wrathful (Before Cleansing)
 ##  12. Stone Giant / Temple Guardian (After Cleansing)
 ## Toggle with [L] or [TAB], switch tabs with [1]-[9], [0], [-], [=], [Left/Right], or click tabs.
 
@@ -23,85 +23,85 @@ var current_tab: int = 0
 var sheets: Array[Dictionary] = [
 	{
 		"title": "1. Guru",
-		"subtitle": "Compassion · Wisdom · Courage — \"A kinder heart creates a brighter world.\"",
+		"subtitle": "Compassion Â· Wisdom Â· Courage â€” \"A kinder heart creates a brighter world.\"",
 		"path": ModelTextures.SHEET_PADMASAMBHAVA,
 		"tex": null
 	},
 	{
 		"title": "2. Stupa",
-		"subtitle": "Peace in the Heart · Wisdom in the Mind — \"Small Acts of Kindness Build a Brighter World.\"",
+		"subtitle": "Peace in the Heart Â· Wisdom in the Mind â€” \"Small Acts of Kindness Build a Brighter World.\"",
 		"path": ModelTextures.SHEET_STUPA,
 		"tex": null
 	},
 	{
 		"title": "3. Samye",
-		"subtitle": "A Place of Learning · A Beacon of Peace — \"May all beings be happy.\"",
+		"subtitle": "A Place of Learning Â· A Beacon of Peace â€” \"May all beings be happy.\"",
 		"path": ModelTextures.SHEET_SAMYE,
 		"tex": null
 	},
 	{
 		"title": "4. Monk",
-		"subtitle": "Monastery Builder Monk — \"Building Wisdom, One Stone at a Time.\"",
+		"subtitle": "Monastery Builder Monk â€” \"Building Wisdom, One Stone at a Time.\"",
 		"path": ModelTextures.SHEET_MONK,
 		"tex": null
 	},
 	{
 		"title": "5. Mist (Wrath)",
-		"subtitle": "Before Cleansing: Mountain Mist Demon — \"When the path disappears... wisdom shows the way.\"",
+		"subtitle": "Before Cleansing: Mountain Mist Demon â€” \"When the path disappears... wisdom shows the way.\"",
 		"path": ModelTextures.SHEET_SPIRIT_CORRUPTED,
 		"tex": null
 	},
 	{
 		"title": "6. Mist (Pure)",
-		"subtitle": "After Cleansing: Clear Sky Guardian — \"Think a little deeper. The answers are always there.\"",
+		"subtitle": "After Cleansing: Clear Sky Guardian â€” \"Think a little deeper. The answers are always there.\"",
 		"path": ModelTextures.SHEET_SPIRIT_CLEANSED,
 		"tex": null
 	},
 	{
 		"title": "7. Fire (Wrath)",
-		"subtitle": "Before Cleansing: Wrathful Fire Imp — \"When Anger Takes Control — Healing Brings Brighter Tomorrows.\"",
+		"subtitle": "Before Cleansing: Wrathful Fire Imp â€” \"When Anger Takes Control â€” Healing Brings Brighter Tomorrows.\"",
 		"path": ModelTextures.SHEET_FIRE_IMP_CORRUPTED,
 		"tex": null
 	},
 	{
 		"title": "8. Fire (Pure)",
-		"subtitle": "After Cleansing: Fire Imp / Courage Flame Guardian — \"Turning Anger into Courage.\"",
+		"subtitle": "After Cleansing: Fire Imp / Courage Flame Guardian â€” \"Turning Anger into Courage.\"",
 		"path": ModelTextures.SHEET_FIRE_IMP_CLEANSED,
 		"tex": null
 	},
 	{
 		"title": "9. Cave (Wrath)",
-		"subtitle": "Before Cleansing: Shadow Cave Demon (Wrathful) — \"Sometimes anger is a shield for a hurting heart.\"",
+		"subtitle": "Before Cleansing: Shadow Cave Demon (Wrathful) â€” \"Sometimes anger is a shield for a hurting heart.\"",
 		"path": ModelTextures.SHEET_SHADOW_CAVE_CORRUPTED,
 		"tex": null
 	},
 	{
 		"title": "10. Cave (Pure)",
-		"subtitle": "After Cleansing: Cave Light Guardian — \"Discovering Courage Through Understanding.\"",
+		"subtitle": "After Cleansing: Cave Light Guardian â€” \"Discovering Courage Through Understanding.\"",
 		"path": ModelTextures.SHEET_SHADOW_CAVE_CLEANSED,
 		"tex": null
 	},
 	{
 		"title": "11. Giant (Wrath)",
-		"subtitle": "Before Cleansing: Stone Giant Demon — \"Blocked by Anger. Waiting for Understanding.\"",
+		"subtitle": "Before Cleansing: Stone Giant Demon â€” \"Blocked by Anger. Waiting for Understanding.\"",
 		"path": ModelTextures.SHEET_STONE_GIANT_CORRUPTED,
 		"tex": null
 	},
 	{
 		"title": "12. Giant (Pure)",
-		"subtitle": "After Cleansing: Temple Guardian Giant — \"Learning Flexibility and Patience.\"",
+		"subtitle": "After Cleansing: Temple Guardian Giant â€” \"Learning Flexibility and Patience.\"",
 		"path": ModelTextures.SHEET_STONE_GIANT_CLEANSED,
 		"tex": null
 	},
 	{
 		"title": "13. Cedar Grove",
-		"subtitle": "Resource Modal: Sacred Himalayan Cedar Grove — \"Living Timber Harvested with Mindfulness.\"",
+		"subtitle": "Resource Modal: Sacred Himalayan Cedar Grove â€” \"Living Timber Harvested with Mindfulness.\"",
 		"path": ModelTextures.SHEET_CEDAR_FOREST,
 		"tex": null
 	},
 	{
 		"title": "14. Stone Quarry",
-		"subtitle": "Resource Modal: Sacred Himalayan Sandstone Quarry — \"Foundation Stones of Wisdom.\"",
+		"subtitle": "Resource Modal: Sacred Himalayan Sandstone Quarry â€” \"Foundation Stones of Wisdom.\"",
 		"path": ModelTextures.SHEET_SANDSTONE_QUARRY,
 		"tex": null
 	}
@@ -133,49 +133,48 @@ func toggle_modal(tab_index: int = -1) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var k := (event as InputEventKey).keycode
-		if k == KEY_L or k == KEY_TAB:
+		if event.is_action("open_lore"):
 			toggle_modal()
 			get_viewport().set_input_as_handled()
 		elif is_open:
-			if k == KEY_ESCAPE:
+			if event.is_action("close_modal"):
 				toggle_modal()
 				get_viewport().set_input_as_handled()
-			elif k == KEY_LEFT:
+			elif event.is_action("lore_tab_prev"):
 				current_tab = (current_tab - 1 + sheets.size()) % sheets.size()
 				queue_redraw()
 				get_viewport().set_input_as_handled()
-			elif k == KEY_RIGHT:
+			elif event.is_action("lore_tab_next"):
 				current_tab = (current_tab + 1) % sheets.size()
 				queue_redraw()
 				get_viewport().set_input_as_handled()
-			elif k == KEY_1:
+			elif event.keycode == KEY_1:
 				current_tab = 0; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_2:
+			elif event.keycode == KEY_2:
 				current_tab = 1; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_3:
+			elif event.keycode == KEY_3:
 				current_tab = 2; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_4:
+			elif event.keycode == KEY_4:
 				current_tab = 3; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_5:
+			elif event.keycode == KEY_5:
 				current_tab = 4; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_6:
+			elif event.keycode == KEY_6:
 				current_tab = 5; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_7:
+			elif event.keycode == KEY_7:
 				current_tab = 6; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_8:
+			elif event.keycode == KEY_8:
 				current_tab = 7; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_9:
+			elif event.keycode == KEY_9:
 				current_tab = 8; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_0:
+			elif event.keycode == KEY_0:
 				current_tab = 9; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_MINUS:
+			elif event.keycode == KEY_MINUS:
 				current_tab = 10; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_EQUAL:
+			elif event.keycode == KEY_EQUAL:
 				current_tab = 11; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_BRACKETLEFT:
+			elif event.keycode == KEY_BRACKETLEFT:
 				current_tab = 12; queue_redraw(); get_viewport().set_input_as_handled()
-			elif k == KEY_BRACKETRIGHT:
+			elif event.keycode == KEY_BRACKETRIGHT:
 				current_tab = 13; queue_redraw(); get_viewport().set_input_as_handled()
 
 
@@ -270,3 +269,4 @@ func _draw() -> void:
 	# 5. Footer Subtitle & Controls Hint
 	var footer_y := modal_pos.y + modal_h - 12.0
 	draw_string(ThemeDB.fallback_font, Vector2(modal_pos.x + 20, footer_y), (active_item["subtitle"] as String) + "   |   [Left/Right or Click Tabs]: Switch Sheet   |   [L / TAB / ESC]: Close", HORIZONTAL_ALIGNMENT_CENTER, modal_w - 40, 12, Color(1.0, 0.92, 0.65))
+

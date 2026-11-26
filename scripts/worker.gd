@@ -1,4 +1,4 @@
-class_name SamyeWorker
+﻿class_name SamyeWorker
 extends CharacterBody2D
 
 ## Monastery Builder Monk ("Building Wisdom, One Stone at a Time").
@@ -79,7 +79,7 @@ func _ready() -> void:
 	think_delay_timer = randf_range(0.05, 0.75)
 	_pick_new_stroll_target()
 
-	cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+	cycle_timer = GameClock
 	player = get_tree().get_first_node_in_group("player")
 
 	if cycle_timer:

@@ -1,4 +1,4 @@
-class_name MonasteryPhaseManager
+﻿class_name MonasteryPhaseManager
 extends Node
 
 ## Manages Phase 2 gameplay at Samye Monastery as defined in .clinerules:
@@ -34,7 +34,7 @@ var is_foundation_complete: bool = false
 func _ready() -> void:
 	current_sanctity = max_sanctity
 	if cycle_timer == null:
-		cycle_timer = get_node_or_null("../DayNightCycle") as DayNightCycle
+		cycle_timer = GameClock
 
 	if cycle_timer:
 		cycle_timer.day_started.connect(_on_day_started)

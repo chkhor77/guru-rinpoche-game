@@ -1,4 +1,4 @@
-class_name GuruPlayer
+﻿class_name GuruPlayer
 extends CharacterBody2D
 
 ## Player controller for Guru Padmasambhava (Guru Rinpoche).
@@ -51,10 +51,9 @@ var aura_night_light: PointLight2D = null
 func _ready() -> void:
 	add_to_group("player")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	_register_default_input_bindings()
 
-	cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
-	audio_manager = get_tree().root.find_child("MonasteryAudio", true, false) as MonasteryAudio
+	cycle_timer = GameClock
+	audio_manager = TempleAudio
 
 	_setup_guru_turnaround_sprites()
 	_setup_guru_night_light()
@@ -77,15 +76,6 @@ func _setup_guru_night_light() -> void:
 		aura_night_light.energy = 0.90 if cycle_timer.is_night() else 0.0
 
 
-func _register_default_input_bindings() -> void:
-	_add_key_to_action("ui_up", KEY_W)
-	_add_key_to_action("ui_left", KEY_A)
-	_add_key_to_action("ui_down", KEY_S)
-	_add_key_to_action("ui_right", KEY_D)
-	_add_key_to_action("purify", KEY_SPACE)
-	_add_key_to_action("rally_bell", KEY_Q)
-
-
 func _setup_guru_turnaround_sprites() -> void:
 	directional_textures[FacingDirection.DOWN] = ModelTextures.get_tex(ModelTextures.GURU_FRONT)
 	directional_textures[FacingDirection.UP] = ModelTextures.get_tex(ModelTextures.GURU_BACK)
@@ -105,15 +95,6 @@ func _apply_facing_texture(facing: FacingDirection) -> void:
 	var tex := directional_textures.get(facing) as Texture2D
 	if tex:
 		sprite.texture = tex
-
-
-func _add_key_to_action(action: StringName, keycode: Key) -> void:
-	if not InputMap.has_action(action):
-		InputMap.add_action(action)
-	var event := InputEventKey.new()
-	event.physical_keycode = keycode
-	if not InputMap.action_has_event(action, event):
-		InputMap.action_add_event(action, event)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -269,7 +250,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if virtual_move_input.length_squared() > 0.01:
 		direction = (direction + virtual_move_input).limit_length(1.0)
 	velocity = direction * speed

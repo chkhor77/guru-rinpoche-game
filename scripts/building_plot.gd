@@ -1,4 +1,4 @@
-class_name BuildingPlot
+﻿class_name BuildingPlot
 extends Area2D
 
 ## A construction plot for Samye Monastery buildings (Utse Temple, Cardinal Shrines).
@@ -69,7 +69,7 @@ func _ready() -> void:
 	_resolve_visual_models()
 	_setup_courtyard_lantern_light()
 
-	_cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
+	_cycle_timer = GameClock
 	if _cycle_timer:
 		_is_night_time = _cycle_timer.is_night()
 		_update_courtyard_light()
@@ -222,7 +222,7 @@ func dismantle(amount: float, attacker_archetype: int = -1) -> void:
 			var stupa := get_tree().get_first_node_in_group("stupa") as Stupa
 			if stupa:
 				amount *= stupa.get_stone_guardian_armor_multiplier()
-			var phase_mgr := get_tree().root.find_child("MonasteryPhaseManager", true, false) as MonasteryPhaseManager
+			var phase_mgr := PhaseManager
 			if phase_mgr:
 				phase_mgr.damage_sanctity(amount * 0.18)
 
@@ -352,7 +352,7 @@ func _draw() -> void:
 	if is_rally_priority:
 		var pulse_r := half.x * 1.05 + sin(rally_priority_timer * 6.0) * 6.0
 		draw_arc(Vector2.ZERO, pulse_r, 0.0, TAU, 40, Color(1.0, 0.88, 0.25, 0.85), 3.0)
-		draw_string(ThemeDB.fallback_font, Vector2(-110, -half.y - 56.0), "🔔 RALLY PRIORITY (%ds)" % int(ceilf(rally_priority_timer)), HORIZONTAL_ALIGNMENT_CENTER, 220, 12, Color(1.0, 0.92, 0.35))
+		draw_string(ThemeDB.fallback_font, Vector2(-110, -half.y - 56.0), "ðŸ”” RALLY PRIORITY (%ds)" % int(ceilf(rally_priority_timer)), HORIZONTAL_ALIGNMENT_CENTER, 220, 12, Color(1.0, 0.92, 0.35))
 
 	# =========================================================================
 	# Prominent Floating Progress Bar & Progress Text Header
@@ -381,7 +381,7 @@ func _draw() -> void:
 	elif has_all_materials():
 		status_text = "Constructing: %d%%" % int(construction_progress)
 	else:
-		status_text = "Waiting Materials (🪵 %.0f/%.0f | 🪨 %.0f/%.0f)" % [wood_delivered, wood_required, stone_delivered, stone_required]
+		status_text = "Waiting Materials (ðŸªµ %.0f/%.0f | ðŸª¨ %.0f/%.0f)" % [wood_delivered, wood_required, stone_delivered, stone_required]
 
 	draw_string(ThemeDB.fallback_font, Vector2(-120, header_y + 24), status_text, HORIZONTAL_ALIGNMENT_CENTER, 240, 11, Color(1.0, 1.0, 0.9))
 
@@ -466,7 +466,7 @@ func _draw_spirit_affliction_effect(half: Vector2) -> void:
 	var t := affliction_anim_time
 
 	match active_affliction_archetype:
-		0: # MIST_DEMON: "Creates Fog · Hides Pathways · Swirling Mist Illusions"
+		0: # MIST_DEMON: "Creates Fog Â· Hides Pathways Â· Swirling Mist Illusions"
 			for i in range(6):
 				var ang := float(i) * (TAU / 6.0) + t * 0.45
 				var r_dist := half.x * (0.42 + 0.22 * sin(t + float(i)))
@@ -475,7 +475,7 @@ func _draw_spirit_affliction_effect(half: Vector2) -> void:
 				draw_circle(p + Vector2(6, -4), 18.0, Color(0.88, 0.91, 0.98, 0.28 * intensity))
 			draw_arc(Vector2(0, -8), half.x * 0.85, t * 0.5, t * 0.5 + PI * 1.35, 32, Color(0.75, 0.82, 0.96, 0.55 * intensity), 3.0)
 
-		1: # FIRE_IMP: "Uncontrolled Sparks · Runs Wildly · Reacts Strongly to Frustration"
+		1: # FIRE_IMP: "Uncontrolled Sparks Â· Runs Wildly Â· Reacts Strongly to Frustration"
 			draw_circle(Vector2(0, 6), half.x * 0.82, Color(0.78, 0.16, 0.12, 0.22 * intensity))
 			for i in range(8):
 				var ang := float(i) * (TAU / 8.0) + t * 1.2
@@ -487,7 +487,7 @@ func _draw_spirit_affliction_effect(half: Vector2) -> void:
 				var tail := spark_pos - Vector2(cos(ang) * 14.0, sin(ang) * 10.0 - 12.0)
 				draw_line(spark_pos, tail, Color(1.0, 0.55, 0.15, 0.80 * intensity), 2.2)
 
-		2: # SHADOW_CAVE: "Creates Darker Shadows · Unstable Crystal Energy · Floating Shards"
+		2: # SHADOW_CAVE: "Creates Darker Shadows Â· Unstable Crystal Energy Â· Floating Shards"
 			draw_circle(Vector2(0, 0), half.x * 0.90, Color(0.10, 0.08, 0.14, 0.42 * intensity))
 			for i in range(5):
 				var ang := float(i) * (TAU / 5.0) - t * 0.8
@@ -505,7 +505,7 @@ func _draw_spirit_affliction_effect(half: Vector2) -> void:
 				draw_line(shard_pos, mid, Color(0.82, 0.62, 1.0, 0.85 * intensity), 2.0)
 				draw_line(mid, Vector2(0, -8), Color(0.61, 0.36, 0.88, 0.75 * intensity), 2.0)
 
-		3: # STONE_GIANT: "Cracked Stone Hammer · Rubble & Fallen Stones · Seismic Force"
+		3: # STONE_GIANT: "Cracked Stone Hammer Â· Rubble & Fallen Stones Â· Seismic Force"
 			var shock_r := half.x * (0.35 + fmod(t * 0.45, 0.75))
 			draw_arc(Vector2(0, 12), shock_r, 0.0, TAU, 36, Color(0.48, 0.30, 0.18, 0.72 * intensity), 3.5)
 			draw_arc(Vector2(0, 12), shock_r * 0.68, 0.0, TAU, 32, Color(0.40, 0.38, 0.35, 0.65 * intensity), 2.5)

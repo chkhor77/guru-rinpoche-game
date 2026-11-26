@@ -1,4 +1,4 @@
-class_name EndingCelebration
+﻿class_name EndingCelebration
 extends Control
 
 ## Celebratory Level 1 Ending Movie / Cutscene for Samye Monastery.
@@ -33,8 +33,8 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_process(false)
 
-	cycle_timer = get_tree().root.find_child("DayNightCycle", true, false) as DayNightCycle
-	audio_manager = get_tree().root.find_child("MonasteryAudio", true, false) as MonasteryAudio
+	cycle_timer = GameClock
+	audio_manager = TempleAudio
 
 	tex_samye_hero = ModelTextures.get_tex(ModelTextures.SAMYE_HERO)
 	tex_stupa_hero = ModelTextures.get_tex(ModelTextures.STUPA_HERO)
@@ -110,7 +110,7 @@ func start_celebration() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_celebrating and event.is_pressed() and anim_t >= 0.9:
-		if event is InputEventKey and event.keycode == KEY_R:
+		if event is InputEventKey and event.is_action("restart_run"):
 			get_tree().reload_current_scene()
 
 
@@ -155,7 +155,7 @@ func _draw() -> void:
 		draw_rect(Rect2(banner_pos.x + 6, banner_pos.y + 6, banner_w - 12, banner_h - 12), Color(0.85, 0.65, 0.25, banner_alpha * 0.6), false, 1.0)
 
 		# Title
-		var title_txt := "✨ LEVEL 1 COMPLETED ✨\nSAMYE MONASTERY CONSECRATED"
+		var title_txt := "âœ¨ LEVEL 1 COMPLETED âœ¨\nSAMYE MONASTERY CONSECRATED"
 		draw_string(ThemeDB.fallback_font, Vector2(banner_pos.x, banner_pos.y + 38), title_txt, HORIZONTAL_ALIGNMENT_CENTER, int(banner_w), 18, Color(1.0, 0.92, 0.4, banner_alpha))
 
 		# Hero Artwork Cards (Samye Monastery, Guru Rinpoche Portrait, Great Stupa)
@@ -178,7 +178,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(banner_pos.x + 20, banner_pos.y + 235), quote_txt, HORIZONTAL_ALIGNMENT_CENTER, int(banner_w - 40), 12, Color(0.95, 0.92, 0.85, banner_alpha * 0.9))
 
 		# Statistics Line
-		var stats_txt := "🏛️ Temples Built: 3 / 3    |    🛕 Dharmapalas Bound: %d    |    ☀️ Days Taken: %d" % [final_protectors, final_days]
+		var stats_txt := "ðŸ›ï¸ Temples Built: 3 / 3    |    ðŸ›• Dharmapalas Bound: %d    |    â˜€ï¸ Days Taken: %d" % [final_protectors, final_days]
 		draw_string(ThemeDB.fallback_font, Vector2(banner_pos.x, banner_pos.y + 312), stats_txt, HORIZONTAL_ALIGNMENT_CENTER, int(banner_w), 14, Color(1.0, 0.85, 0.35, banner_alpha))
 
 		# Hint

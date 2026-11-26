@@ -1,3 +1,16 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Verification logs written by testing/suites/verify.ps1
+testing/logs/
+
+# Ad-hoc logs from manual headless runs
+*.log
+
+# QA proof artifacts are generated, and must not be imported into the shipped .pck
+testing/proof/*.png.import
+
+# Exported builds
+/export/
+*.pck

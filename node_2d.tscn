@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://cfar6do60ed7o"]
 
-[ext_resource type="Script" path="res://scripts/day_night_cycle.gd" id="1_cycle"]
 [ext_resource type="Script" path="res://scripts/day_night_lighting.gd" id="2_light"]
-[ext_resource type="Script" path="res://scripts/monastery_phase_manager.gd" id="3_mgr"]
 [ext_resource type="Script" uid="uid://djetkli1eky27" path="res://node_2d.gd" id="4_player"]
 [ext_resource type="Texture2D" uid="uid://cf60pjn8n3s0l" path="res://icon.svg" id="5_icon"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="6_hud"]
@@ -14,7 +12,6 @@
 [ext_resource type="Script" path="res://scripts/worker.gd" id="12_worker"]
 [ext_resource type="Script" path="res://scripts/night_wave_spawner.gd" id="13_spawner"]
 [ext_resource type="Script" path="res://scripts/stupa.gd" id="14_stupa"]
-[ext_resource type="Script" path="res://scripts/audio_manager.gd" id="15_audio"]
 [ext_resource type="Script" path="res://scripts/ending_celebration.gd" id="16_ending"]
 [ext_resource type="Script" path="res://scripts/ambient_ecosystem.gd" id="17_ambient"]
 [ext_resource type="Script" path="res://scripts/valley_environment.gd" id="18_valley"]
@@ -31,19 +28,8 @@ radius = 28.0
 [node name="SamyeMonastery" type="Node2D"]
 y_sort_enabled = true
 
-[node name="MonasteryAudio" type="Node" parent="."]
-script = ExtResource("15_audio")
-
-[node name="DayNightCycle" type="Node" parent="."]
-script = ExtResource("1_cycle")
-day_duration = 45.0
-night_duration = 30.0
-
 [node name="DayNightLighting" type="CanvasModulate" parent="."]
 script = ExtResource("2_light")
-
-[node name="MonasteryPhaseManager" type="Node" parent="."]
-script = ExtResource("3_mgr")
 
 [node name="NightWaveSpawner" type="Node" parent="."]
 script = ExtResource("13_spawner")
