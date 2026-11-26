@@ -25,16 +25,27 @@ enum FacingDirection {
 
 @onready var aura: PurificationAura = get_node_or_null("PurificationAura") as PurificationAura
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+@onready var camera: Camera2D = get_node_or_null("Camera2D") as Camera2D
 
 var cycle_timer: DayNightCycle = null
 var audio_manager: MonasteryAudio = null
 var is_helping_build: bool = false
 var mantra_wave_progress: float = 1.0 ## 0.0 to 1.0 when chanting
 var mantra_text_progress: float = 1.0 ## 0.0 to 1.0 for floating chant
+var rally_wave_progress: float = 1.0  ## 0.0 to 1.0 when ringing Sacred Rally Bell [Q]
 
 var current_facing: FacingDirection = FacingDirection.DOWN
 var directional_textures: Dictionary = {}
 var walk_anim_time: float = 0.0
+
+## Touch / Mobile virtual joystick input vector (-1..1)
+var virtual_move_input: Vector2 = Vector2.ZERO
+
+## Camera trauma / screen shake state
+var shake_intensity: float = 0.0
+var shake_timer: float = 0.0
+var active_rally_target: Node2D = null
+var aura_night_light: PointLight2D = null
 
 
 func _ready() -> void:
@@ -46,6 +57,24 @@ func _ready() -> void:
 	audio_manager = get_tree().root.find_child("MonasteryAudio", true, false) as MonasteryAudio
 
 	_setup_guru_turnaround_sprites()
+	_setup_guru_night_light()
+
+
+func _setup_guru_night_light() -> void:
+	aura_night_light = PointLight2D.new()
+	aura_night_light.name = "GuruAuraNightLight"
+	aura_night_light.texture = ModelTextures.create_radial_glow_texture(256)
+	aura_night_light.texture_scale = 2.4
+	aura_night_light.color = Color(1.0, 0.90, 0.52, 1.0)
+	aura_night_light.energy = 0.0
+	add_child(aura_night_light)
+	if cycle_timer:
+		cycle_timer.phase_changed.connect(func(phase: DayNightCycle.Phase) -> void:
+			if aura_night_light:
+				var tw := create_tween()
+				tw.tween_property(aura_night_light, "energy", 0.90 if phase == DayNightCycle.Phase.NIGHT else 0.0, 0.7)
+		)
+		aura_night_light.energy = 0.90 if cycle_timer.is_night() else 0.0
 
 
 func _register_default_input_bindings() -> void:
@@ -54,6 +83,7 @@ func _register_default_input_bindings() -> void:
 	_add_key_to_action("ui_down", KEY_S)
 	_add_key_to_action("ui_right", KEY_D)
 	_add_key_to_action("purify", KEY_SPACE)
+	_add_key_to_action("rally_bell", KEY_Q)
 
 
 func _setup_guru_turnaround_sprites() -> void:
@@ -87,23 +117,104 @@ func _add_key_to_action(action: StringName, keycode: Key) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action("rally_bell") and event.is_pressed() and not event.is_echo():
+		ring_sacred_rally_bell()
+		return
+
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			ring_sacred_rally_bell(get_global_mouse_position())
+			return
+
 	var is_action_key := event.is_action("purify") or event.is_action("ui_accept")
 	if not is_action_key:
 		return
 
-	var is_day := cycle_timer.is_day() if cycle_timer else true
-
 	if event.is_pressed() and not event.is_echo():
-		trigger_mantra_chant()
-
-		if is_day:
-			is_helping_build = true
-			chant_daytime_mantra()
-		else:
-			if aura:
-				aura.trigger_pulse()
+		execute_primary_action()
 	elif not event.is_pressed():
 		is_helping_build = false
+
+
+## Triggers the active phase action (Day Mantra / Build or Night Vajra Purification Pulse)
+func execute_primary_action() -> void:
+	var is_day := cycle_timer.is_day() if cycle_timer else true
+	trigger_mantra_chant()
+
+	if is_day:
+		is_helping_build = true
+		chant_daytime_mantra()
+	else:
+		if aura and aura.trigger_pulse():
+			trigger_camera_shake(4.2, 0.20)
+
+
+## Rings the Sacred Rally Bell [Q] to prioritize the nearest unfinished temple or resource node
+func ring_sacred_rally_bell(origin_override: Vector2 = Vector2.INF) -> Node2D:
+	var search_pos := global_position if origin_override == Vector2.INF else origin_override
+	rally_wave_progress = 0.0
+	if audio_manager:
+		audio_manager.play_mantra_chime()
+	queue_redraw()
+
+	if not is_inside_tree():
+		return null
+
+	var best_target: Node2D = null
+	var best_dist := 340.0
+
+	for node in get_tree().get_nodes_in_group("building_plots"):
+		var plot := node as BuildingPlot
+		if plot and not plot.is_completed():
+			var d := search_pos.distance_to(plot.global_position)
+			if d < best_dist:
+				best_dist = d
+				best_target = plot
+
+	for node in get_tree().get_nodes_in_group("resource_nodes"):
+		var rnode := node as ResourceNode
+		if rnode and rnode.is_available():
+			var d := search_pos.distance_to(rnode.global_position)
+			if d < best_dist:
+				best_dist = d
+				best_target = rnode
+
+	# Fallback to any unfinished building plot if none was within 340px
+	if best_target == null:
+		best_dist = 999999.0
+		for node in get_tree().get_nodes_in_group("building_plots"):
+			var plot := node as BuildingPlot
+			if plot and not plot.is_completed():
+				var d := search_pos.distance_to(plot.global_position)
+				if d < best_dist:
+					best_dist = d
+					best_target = plot
+
+	# Clear previous rally beacons and activate the new one
+	for node in get_tree().get_nodes_in_group("building_plots"):
+		var plot := node as BuildingPlot
+		if plot and plot.has_method("set_rally_priority"):
+			plot.set_rally_priority(plot == best_target, 20.0)
+	for node in get_tree().get_nodes_in_group("resource_nodes"):
+		var rnode := node as ResourceNode
+		if rnode and rnode.has_method("set_rally_priority"):
+			rnode.set_rally_priority(rnode == best_target, 20.0)
+
+	active_rally_target = best_target
+	if best_target != null:
+		for w in get_tree().get_nodes_in_group("workers"):
+			var worker := w as SamyeWorker
+			if worker and worker.has_method("assign_rally_target"):
+				worker.assign_rally_target(best_target)
+
+	return best_target
+
+
+## Applies subtle screen-shake trauma to the player Camera2D
+func trigger_camera_shake(intensity: float = 4.0, duration: float = 0.20) -> void:
+	shake_intensity = maxf(shake_intensity, intensity)
+	shake_timer = maxf(shake_timer, duration)
 
 
 ## Plays sacred singing bowl sound and spawns the floating chant "Om Ma Ni Pema Hom"
@@ -137,12 +248,30 @@ func _process(delta: float) -> void:
 		mantra_text_progress = minf(1.0, mantra_text_progress + delta / 1.1)
 		needs_redraw = true
 
+	if rally_wave_progress < 1.0:
+		rally_wave_progress = minf(1.0, rally_wave_progress + delta / 0.55)
+		needs_redraw = true
+
+	if shake_timer > 0.0:
+		shake_timer = maxf(0.0, shake_timer - delta)
+		if camera:
+			camera.offset = Vector2(
+				randf_range(-shake_intensity, shake_intensity),
+				randf_range(-shake_intensity, shake_intensity)
+			)
+		if shake_timer <= 0.0:
+			shake_intensity = 0.0
+			if camera:
+				camera.offset = Vector2.ZERO
+
 	if needs_redraw:
 		queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if virtual_move_input.length_squared() > 0.01:
+		direction = (direction + virtual_move_input).limit_length(1.0)
 	velocity = direction * speed
 	move_and_slide()
 
@@ -202,6 +331,13 @@ func _draw() -> void:
 		var alpha := (1.0 - mantra_wave_progress) * 0.9
 		draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(1.0, 0.9, 0.3, alpha), 3.0)
 		draw_circle(Vector2.ZERO, r * 0.35, Color(1.0, 0.95, 0.5, alpha * 0.25))
+
+	# Expanding Dharma Bell wave when ringing Sacred Rally Bell [Q]
+	if rally_wave_progress < 1.0:
+		var rr := 180.0 * ease(rally_wave_progress, 0.3)
+		var r_alpha := (1.0 - rally_wave_progress) * 0.92
+		draw_arc(Vector2.ZERO, rr, 0.0, TAU, 40, Color(0.98, 0.78, 0.22, r_alpha), 3.2)
+		draw_arc(Vector2.ZERO, rr * 0.65, 0.0, TAU, 32, Color(1.0, 0.95, 0.55, r_alpha * 0.75), 2.0)
 
 	# Floating Sacred Chant: "Om Ma Ni Pema Hom"
 	if mantra_text_progress < 1.0:

@@ -87,17 +87,71 @@ func _run_happy_path_tests() -> void:
 		"practicing_count == 2, pulse triggered")
 	stupa.free()
 
-	# HP-04: SacredLoreModal 6-Tab Switching (including Mist Demon & Clear Sky Guardian)
+	# HP-04: SacredLoreModal 14-Tab Switching (including Cedar Grove & Stone Quarry)
 	var modal := SacredLoreModal.new()
-	modal.toggle_modal(4)
-	var open_on_demon := modal.is_open and modal.current_tab == 4
-	modal.toggle_modal(5)
-	var open_on_guardian := modal.is_open and modal.current_tab == 5
+	modal.toggle_modal(12)
+	var open_on_cedar := modal.is_open and modal.current_tab == 12
+	modal.toggle_modal(13)
+	var open_on_quarry := modal.is_open and modal.current_tab == 13
 	modal.toggle_modal()
-	_assert("HP-04", "Happy Path", "SacredLoreModal Open on Tabs 5 & 6 (Mist Demon & Sky Guardian) & Close",
-		open_on_demon and open_on_guardian and not modal.is_open,
-		"Opened on tab 4 (Mist Demon), tab 5 (Sky Guardian), and toggled closed")
+	_assert("HP-04", "Happy Path", "SacredLoreModal Open on Tabs 13 & 14 (Cedar Grove & Stone Quarry) & Close",
+		open_on_cedar and open_on_quarry and not modal.is_open,
+		"Opened on tab 12 (Cedar Grove), tab 13 (Stone Quarry), and toggled closed")
 	modal.free()
+
+	# HP-05: ResourceNode 3-stage sprite switching & AmbientEcosystem initialization
+	var rnode := ResourceNode.new()
+	rnode._load_resource_textures()
+	var full_tex := rnode.get_active_stage_texture()
+	rnode.current_resources = 150.0
+	var mid_tex := rnode.get_active_stage_texture()
+	rnode.current_resources = 40.0
+	var low_tex := rnode.get_active_stage_texture()
+	var ambient := AmbientEcosystem.new()
+	ambient._init_birds()
+	ambient._init_critters()
+	ambient._init_fog_banks()
+	ambient._init_night_wisps()
+	_assert("HP-05", "Happy Path", "ResourceNode 3-Stage Textures & AmbientEcosystem Day/Night Entities",
+		full_tex != null and mid_tex != null and low_tex != null and ambient.birds.size() > 0 and ambient.critters.size() > 0 and ambient.fog_banks.size() > 0,
+		"ResourceNode Full/Mid/Low textures valid; AmbientEcosystem initialized")
+	rnode.free()
+	ambient.free()
+
+	# HP-06: Stupa Dharmapala Boons, Spirit Archetype Differentiation & Rally Priority
+	var boon_stupa := Stupa.new()
+	boon_stupa.register_ascended_dharmapala(0)
+	boon_stupa.register_ascended_dharmapala(1)
+	boon_stupa.register_ascended_dharmapala(2)
+	boon_stupa.register_ascended_dharmapala(3)
+	var sp_fast := CorruptedSpirit.new()
+	sp_fast.setup_archetype(CorruptedSpirit.SpiritArchetype.FIRE_IMP)
+	var sp_tank := CorruptedSpirit.new()
+	sp_tank.setup_archetype(CorruptedSpirit.SpiritArchetype.STONE_GIANT)
+	var rally_plot := BuildingPlot.new()
+	rally_plot.set_rally_priority(true, 15.0)
+	_assert("HP-06", "Happy Path", "Dharmapala Boons, Spirit Stat Differentiation & Rally Bell Priority",
+		boon_stupa.has_clear_sky_boon() and boon_stupa.get_courage_flame_speed_multiplier() > 1.0 and boon_stupa.get_cave_light_slow_multiplier() < 1.0 and boon_stupa.get_stone_guardian_armor_multiplier() < 1.0 and sp_fast.move_speed > sp_tank.move_speed and sp_tank.dismantle_power_per_sec > sp_fast.dismantle_power_per_sec and rally_plot.is_rally_priority,
+		"All 4 Dharmapala boons active; Fire Imp (%.0f spd) > Stone Giant (%.0f spd); Rally priority active" % [sp_fast.move_speed, sp_tank.move_speed])
+	boon_stupa.free()
+	sp_fast.free()
+	sp_tank.free()
+	rally_plot.free()
+
+	# HP-07: ValleyEnvironment Flora/Paths, Balanced Wildlife Count & Moonlit Night Visibility
+	var valley := ValleyEnvironment.new()
+	valley._generate_valley_details()
+	var amb2 := AmbientEcosystem.new()
+	amb2._init_birds()
+	amb2._init_critters()
+	var lighting := DayNightLighting.new()
+	var glow_tex := ModelTextures.create_radial_glow_texture(64)
+	_assert("HP-07", "Happy Path", "ValleyEnvironment Flora/Paths, Wildlife Balance & Moonlit Night Visibility",
+		valley.flowers.size() > 40 and valley.grass_tufts.size() > 80 and amb2.bird_count <= 6 and amb2.critter_count <= 6 and lighting.night_color.r >= 0.50 and lighting.night_color.g >= 0.55 and glow_tex != null,
+		"Valley flowers=%d, grass=%d; wildlife (%d/%d); night_color=(%.2f,%.2f,%.2f)" % [valley.flowers.size(), valley.grass_tufts.size(), amb2.bird_count, amb2.critter_count, lighting.night_color.r, lighting.night_color.g, lighting.night_color.b])
+	valley.free()
+	amb2.free()
+	lighting.free()
 
 
 func _run_unhappy_path_tests() -> void:

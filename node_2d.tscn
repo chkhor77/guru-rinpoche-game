@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://scripts/stupa.gd" id="14_stupa"]
 [ext_resource type="Script" path="res://scripts/audio_manager.gd" id="15_audio"]
 [ext_resource type="Script" path="res://scripts/ending_celebration.gd" id="16_ending"]
+[ext_resource type="Script" path="res://scripts/ambient_ecosystem.gd" id="17_ambient"]
+[ext_resource type="Script" path="res://scripts/valley_environment.gd" id="18_valley"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hw2ex"]
 size = Vector2(95, 94)
@@ -47,41 +49,100 @@ script = ExtResource("3_mgr")
 script = ExtResource("13_spawner")
 
 [node name="Ground" type="ColorRect" parent="."]
-z_index = -1
+z_index = -2
 offset_left = -3000.0
 offset_top = -3000.0
 offset_right = 3000.0
 offset_bottom = 3000.0
-color = Color(0.24, 0.42, 0.32, 1)
+color = Color(0.24, 0.42, 0.30, 1)
+
+[node name="ValleyEnvironment" type="Node2D" parent="."]
+script = ExtResource("18_valley")
+
+[node name="AmbientEcosystem" type="Node2D" parent="."]
+script = ExtResource("17_ambient")
 
 [node name="GreatStupa" type="Area2D" parent="."]
 position = Vector2(576, 110)
 script = ExtResource("14_stupa")
 
 [node name="ForestTree1" type="Area2D" parent="."]
-position = Vector2(-220, 200)
+position = Vector2(95, 220)
 script = ExtResource("11_res")
 
 [node name="ForestTree2" type="Area2D" parent="."]
-position = Vector2(-280, 360)
+position = Vector2(45, 345)
 script = ExtResource("11_res")
 
 [node name="ForestTree3" type="Area2D" parent="."]
-position = Vector2(-200, 480)
+position = Vector2(115, 470)
+script = ExtResource("11_res")
+
+[node name="ForestTree4" type="Area2D" parent="."]
+position = Vector2(215, 585)
+script = ExtResource("11_res")
+
+[node name="ForestTree5" type="Area2D" parent="."]
+position = Vector2(-55, 270)
+script = ExtResource("11_res")
+
+[node name="ForestTree6" type="Area2D" parent="."]
+position = Vector2(-45, 440)
+script = ExtResource("11_res")
+
+[node name="ForestTree7" type="Area2D" parent="."]
+position = Vector2(280, 125)
+script = ExtResource("11_res")
+
+[node name="ForestTree8" type="Area2D" parent="."]
+position = Vector2(880, 125)
+script = ExtResource("11_res")
+
+[node name="ForestTree9" type="Area2D" parent="."]
+position = Vector2(-120, 140)
+script = ExtResource("11_res")
+
+[node name="ForestTree10" type="Area2D" parent="."]
+position = Vector2(80, 620)
 script = ExtResource("11_res")
 
 [node name="StoneQuarry1" type="Area2D" parent="."]
-position = Vector2(1300, 180)
+position = Vector2(1050, 210)
 script = ExtResource("11_res")
 resource_type = 1
 
 [node name="StoneQuarry2" type="Area2D" parent="."]
-position = Vector2(1380, 340)
+position = Vector2(1110, 355)
 script = ExtResource("11_res")
 resource_type = 1
 
 [node name="StoneQuarry3" type="Area2D" parent="."]
-position = Vector2(1280, 480)
+position = Vector2(1030, 485)
+script = ExtResource("11_res")
+resource_type = 1
+
+[node name="StoneQuarry4" type="Area2D" parent="."]
+position = Vector2(925, 590)
+script = ExtResource("11_res")
+resource_type = 1
+
+[node name="StoneQuarry5" type="Area2D" parent="."]
+position = Vector2(1210, 275)
+script = ExtResource("11_res")
+resource_type = 1
+
+[node name="StoneQuarry6" type="Area2D" parent="."]
+position = Vector2(1200, 445)
+script = ExtResource("11_res")
+resource_type = 1
+
+[node name="StoneQuarry7" type="Area2D" parent="."]
+position = Vector2(1090, 110)
+script = ExtResource("11_res")
+resource_type = 1
+
+[node name="StoneQuarry8" type="Area2D" parent="."]
+position = Vector2(1065, 620)
 script = ExtResource("11_res")
 resource_type = 1
 

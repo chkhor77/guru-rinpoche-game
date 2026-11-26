@@ -186,3 +186,23 @@ This reference documents the exact color palettes, cultural meanings, and pixel 
   * `stone_giant_corrupted_back.png`: `(472, 92, 218, 206)` / `stone_giant_cleansed_back.png`: `(488, 90, 214, 208)`
   * `stone_giant_corrupted_right.png`: `(704, 92, 120, 206)` / `stone_giant_cleansed_right.png`: `(720, 90, 108, 208)`
   * `stone_giant_corrupted_left.png`: `(854, 92, 130, 206)` / `stone_giant_cleansed_left.png`: `(846, 90, 108, 208)`
+
+---
+
+## 13. Sacred Himalayan Cedar Grove (`cedar_forest_sheet.jpg`) (`1376x768`)
+
+* **Subtitle**: *Living Timber of Samye — Harvested with Mindfulness & Gratitude*
+* **3 Harvest Stages**:
+  * `cedar_forest_full.png` (`36, 123, 456, 526`) — Full Grove (100% Timber)
+  * `cedar_forest_mid.png` (`540, 181, 302, 400`) — Half-Harvested Grove (50% Timber)
+  * `cedar_forest_low.png` (`893, 335, 284, 238`) — Regrowing Stumps & Saplings
+
+---
+
+## 14. Sacred Himalayan Sandstone Quarry (`sandstone_quarry_sheet.jpg`) (`1376x768`)
+
+* **Subtitle**: *Foundation Stones of Wisdom — Carved for the Mandala*
+* **3 Harvest Stages**:
+  * `sandstone_quarry_full.png` (`24, 119, 476, 478`) — Full Deposit (100% Stone)
+  * `sandstone_quarry_mid.png` (`519, 154, 330, 444`) — Half-Quarried Deposit (50% Stone)
+  * `sandstone_quarry_low.png` (`879, 289, 332, 308`) — Depleted Quarry Bed

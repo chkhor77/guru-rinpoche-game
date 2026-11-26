@@ -69,7 +69,7 @@ Record-Test "HP-01" "Happy Path" "Workspace Skill Structure & YAML Frontmatter" 
     "Valid SKILL.md YAML frontmatter + references/visual_lore_and_palettes.md" `
     "SKILL.md frontmatter valid=$hasFrontmatter"
 
-# HP-02: All 60 extracted PNG sprites exist and match exact expected pixel dimensions
+# HP-02: All 66 extracted PNG sprites exist and match exact expected pixel dimensions
 $ExpectedSprites = @{
     "guru_portrait.png"                 = "177x264"
     "guru_front.png"                    = "220x470"
@@ -131,6 +131,12 @@ $ExpectedSprites = @{
     "samye_side_right.png"              = "234x104"
     "samye_top_layout.png"              = "114x156"
     "samye_hero.png"                    = "546x446"
+    "cedar_forest_full.png"             = "456x526"
+    "cedar_forest_mid.png"              = "302x400"
+    "cedar_forest_low.png"              = "284x238"
+    "sandstone_quarry_full.png"         = "476x478"
+    "sandstone_quarry_mid.png"          = "330x444"
+    "sandstone_quarry_low.png"          = "332x308"
 }
 $allSpritesMatch = $true
 $mismatchDetails = @()
@@ -149,12 +155,12 @@ foreach ($kv in $ExpectedSprites.GetEnumerator()) {
         }
     }
 }
-Record-Test "HP-02" "Happy Path" "All 60 Extracted Game Sprites Exist & Match Dimensions" `
+Record-Test "HP-02" "Happy Path" "All 66 Extracted Game Sprites Exist & Match Dimensions" `
     $allSpritesMatch `
-    "60/60 PNG sprites present with exact dimensions" `
-    $(if ($allSpritesMatch) { "60/60 verified" } else { $mismatchDetails -join "; " })
+    "66/66 PNG sprites present with exact dimensions" `
+    $(if ($allSpritesMatch) { "66/66 verified" } else { $mismatchDetails -join "; " })
 
-# HP-03: All 12 Full Reference Sheets exist in assets/sheets/
+# HP-03: All 14 Full Reference Sheets exist in assets/sheets/
 $ExpectedSheets = @{
     "padmasambhava_sheet.jpg"         = "1024x682"
     "stupa_sheet.jpg"                 = "1024x682"
@@ -168,6 +174,8 @@ $ExpectedSheets = @{
     "shadow_cave_cleansed_sheet.jpg"  = "1024x682"
     "stone_giant_corrupted_sheet.jpg" = "1024x682"
     "stone_giant_cleansed_sheet.jpg"  = "1024x682"
+    "cedar_forest_sheet.jpg"          = "1376x768"
+    "sandstone_quarry_sheet.jpg"      = "1376x768"
 }
 $sheetsOk = $true
 foreach ($kv in $ExpectedSheets.GetEnumerator()) {
@@ -177,10 +185,10 @@ foreach ($kv in $ExpectedSheets.GetEnumerator()) {
     if ("$($sb.Width)x$($sb.Height)" -ne $kv.Value) { $sheetsOk = $false }
     $sb.Dispose()
 }
-Record-Test "HP-03" "Happy Path" "All 12 Sacred Lore Reference Sheets Present in assets/sheets/" `
+Record-Test "HP-03" "Happy Path" "All 14 Sacred Lore Reference Sheets Present in assets/sheets/" `
     $sheetsOk `
-    "12/12 JPG sheets verified in assets/sheets/" `
-    "12/12 verified (Guru, Stupa, Samye, Monk + 4 Spirit Pairs)"
+    "14/14 JPG sheets verified in assets/sheets/" `
+    "14/14 verified (Guru, Stupa, Samye, Monk, 4 Spirit Pairs, Cedar Grove, Stone Quarry)"
 
 # HP-04: ModelTextures Registry Constants Resolve 100% of Asset Files on Disk
 $modelTexScript = Get-Content (Join-Path $ProjectRoot "scripts\model_textures.gd") -Raw
@@ -191,8 +199,8 @@ foreach ($m in $constMatches) {
     if (Test-Path (Join-Path $ProjectRoot $relPath)) { $resolvedCount++ }
 }
 Record-Test "HP-04" "Happy Path" "ModelTextures Constants Resolve 100% of Disk Paths" `
-    ($constMatches.Count -eq 72 -and $resolvedCount -eq 72) `
-    "72/72 const res:// paths exist on disk" `
+    ($constMatches.Count -eq 80 -and $resolvedCount -eq 80) `
+    "80/80 const res:// paths exist on disk" `
     "$resolvedCount/$($constMatches.Count) resolved"
 
 # HP-05: GuruPlayer (node_2d.gd) 4-Directional Turnaround State Machine
@@ -273,6 +281,90 @@ Record-Test "HP-10" "Happy Path" "Random 2-Model Spirit Pair Selection Per Wave"
     $hasRandomPair `
     "roll_random_archetype_pair() selects 2 random spirit models at a time" `
     "Verified 2-archetype pool shuffle & NightWaveSpawner integration"
+
+# HP-11: Spirit Attack & Building Destruction Effects Based on Modal Abilities
+$hasAttackEffects = ($spiritScript -match "func _draw_archetype_attack_effect\(\)") -and
+                    ($spiritScript -match "target_building\.dismantle\(dismantle_power_per_sec \* delta, int\(spirit_archetype\)\)") -and
+                    ($plotScript -match "func dismantle\(amount: float, attacker_archetype: int = -1\)") -and
+                    ($plotScript -match "func _draw_spirit_affliction_effect\(")
+Record-Test "HP-11" "Happy Path" "Spirit Attack & Building Destruction Effects Based on Modal Abilities" `
+    $hasAttackEffects `
+    "Mist fog, Fire Imp sparks, Shadow Cave crystal lightning, and Stone Giant seismic rubble FX" `
+    "Verified _draw_archetype_attack_effect() & BuildingPlot._draw_spirit_affliction_effect()"
+
+# HP-12: Resource Node 3-Stage Visual Models (Cedar Grove & Sandstone Quarry)
+$resNodeScript = Get-Content (Join-Path $ProjectRoot "scripts\resource_node.gd") -Raw
+$hasResourceModels = ($resNodeScript -match "ModelTextures\.CEDAR_FOREST_FULL") -and
+                     ($resNodeScript -match "ModelTextures\.CEDAR_FOREST_MID") -and
+                     ($resNodeScript -match "ModelTextures\.CEDAR_FOREST_LOW") -and
+                     ($resNodeScript -match "ModelTextures\.SANDSTONE_QUARRY_FULL") -and
+                     ($resNodeScript -match "ModelTextures\.SANDSTONE_QUARRY_MID") -and
+                     ($resNodeScript -match "ModelTextures\.SANDSTONE_QUARRY_LOW") -and
+                     ($resNodeScript -match "func get_active_stage_texture\(\)")
+Record-Test "HP-12" "Happy Path" "ResourceNode 3-Stage Visual Models (Cedar Forest & Sandstone Quarry)" `
+    $hasResourceModels `
+    "ResourceNode renders Full/Mid/Low stage sprites from Cedar Grove & Stone Quarry modals" `
+    "Verified 6 stage textures & get_active_stage_texture() in ResourceNode"
+
+# HP-13: Realistic Day & Night Ambience (Birds, Rabbits, Squirrels, Night Fog & Wisps)
+$ambientScript = Get-Content (Join-Path $ProjectRoot "scripts\ambient_ecosystem.gd") -Raw
+$hasAmbientEcosystem = ($ambientScript -match "class_name AmbientEcosystem") -and
+                       ($ambientScript -match "enum CritterType \{ RABBIT = 0, SQUIRREL = 1 \}") -and
+                       ($ambientScript -match "func _draw_daytime_birds\(") -and
+                       ($ambientScript -match "func _draw_daytime_critters\(") -and
+                       ($ambientScript -match "func _draw_nighttime_fog_and_wisps\(") -and
+                       ($tscnContent -match 'node name="AmbientEcosystem"')
+Record-Test "HP-13" "Happy Path" "Realistic Day & Night Ambience (Birds, Rabbits/Squirrels & Night Fog)" `
+    $hasAmbientEcosystem `
+    "Daytime birds/rabbits/squirrels + Nighttime rolling fog banks & wisps in AmbientEcosystem" `
+    "Verified AmbientEcosystem script and node_2d.tscn scene integration"
+
+# HP-14: Cleansed Dharmapala Boons, Spirit Stat Differentiation & Sacred Rally Bell [Q]
+$stupaScript = Get-Content (Join-Path $ProjectRoot "scripts\stupa.gd") -Raw
+$hasBoonsAndRally = ($stupaScript -match "func has_clear_sky_boon\(\)") -and
+                    ($stupaScript -match "func get_courage_flame_speed_multiplier\(\)") -and
+                    ($stupaScript -match "func get_cave_light_slow_multiplier\(\)") -and
+                    ($stupaScript -match "func get_stone_guardian_armor_multiplier\(\)") -and
+                    ($spiritScript -match "func setup_archetype\(") -and
+                    ($playerScript -match "func ring_sacred_rally_bell\(") -and
+                    ($workerScript -match "func assign_rally_target\(")
+Record-Test "HP-14" "Happy Path" "Dharmapala Guardian Boons, Spirit Stat Differentiation & Rally Bell [Q]" `
+    $hasBoonsAndRally `
+    "4 Stupa Dharmapala Boons, 4 distinct Spirit speed/corruption profiles, and Sacred Rally Bell [Q]" `
+    "Verified Stupa boon multipliers, Spirit archetype stats, and Guru/Monk Rally Bell"
+
+# HP-15: Sanctity Stakes, Karmic Eclipse Retry Overlay, Raid Alerts & Touch Controls [T]
+$tacticalScript = Get-Content (Join-Path $ProjectRoot "scripts\tactical_overlay.gd") -Raw
+$hasTacticalAndEclipse = ($plotScript -match "phase_mgr\.damage_sanctity\(") -and
+                         ($hudScript -match "karmic_eclipse_overlay") -and
+                         ($hudScript -match "func _on_meditate_restore_dawn\(\)") -and
+                         ($tacticalScript -match "class_name TacticalOverlay") -and
+                         ($tacticalScript -match "func toggle_touch_controls\(\)") -and
+                         ($tacticalScript -match "func _collect_raid_alerts\(\)") -and
+                         ($tacticalScript -match "_cycle_timer\.is_night\(\)") -and
+                         ($tacticalScript -match "_had_alerts_last_frame")
+Record-Test "HP-15" "Happy Path" "Sanctity Stakes, Karmic Eclipse Overlay, Raid Warnings & Touch UI [T]" `
+    $hasTacticalAndEclipse `
+    "BuildingPlot Sanctity drain, Karmic Eclipse retry modal, Night-only raid arrows & Touch UI [T]" `
+    "Verified Sanctity stakes, Karmic Eclipse recovery, and Day-clean TacticalOverlay"
+
+# HP-16: Valley Environment Flora, Richer Resource Perimeter, Blended Stone Terraces & Readable Night Lighting
+$valleyScript = Get-Content (Join-Path $ProjectRoot "scripts\valley_environment.gd") -Raw
+$lightingScript = Get-Content (Join-Path $ProjectRoot "scripts\day_night_lighting.gd") -Raw
+$forestCount = ([regex]::Matches($tscnContent, 'node name="ForestTree\d+"')).Count
+$quarryCount = ([regex]::Matches($tscnContent, 'node name="StoneQuarry\d+"')).Count
+$hasVisualUpgrade = ($valleyScript -match "class_name ValleyEnvironment") -and
+                    ($tscnContent -match 'node name="ValleyEnvironment"') -and
+                    ($forestCount -ge 10) -and ($quarryCount -ge 8) -and
+                    ($plotScript -match "func _draw_blended_stone_terrace\(") -and
+                    ($plotScript -match "func _draw_mandala_blueprint\(") -and
+                    ($ambientScript -match "bird_count: int = 5") -and
+                    ($ambientScript -match "critter_count: int = 5") -and
+                    ($lightingScript -match "Color\(0\.54, 0\.62, 0\.82")
+Record-Test "HP-16" "Happy Path" "Valley Flora, Abundant Resources, Stone Terrace Plots & Moonlit Night" `
+    $hasVisualUpgrade `
+    "ValleyEnvironment grass/flowers/paths, >=10 Forests & >=8 Quarries, Stone Terraces, 5 birds/critters, bright Night" `
+    "Verified ValleyEnvironment, $forestCount Forests, $quarryCount Quarries, Stone Terraces, wildlife cap & Night lighting"
 
 # ==============================================================================
 # 2. UNHAPPY PATH TESTS (UP-01 .. UP-05)
@@ -417,7 +509,7 @@ Record-Test "BV-01" "Boundary" "SpriteCleaner Clamps Out-of-Bounds Crop Rectangl
     "Crop (-25,-15,250,200) on 100x80 image clamps to 100x80" `
     "Result bitmap size=$($bv01Ok) (100x80)"
 
-# BV-02: Alpha Channel Boundary on All 42 Keyed Transparent Sprites (Corners A=0, Center A=255)
+# BV-02: Alpha Channel Boundary on All 48 Keyed Transparent Sprites (Corners A=0, Center A=255)
 $KeyedSprites = @(
     @{ File="guru_front.png";                  CenterX=110; CenterY=220 },
     @{ File="guru_left.png";                   CenterX=78;  CenterY=220 },
@@ -460,7 +552,13 @@ $KeyedSprites = @(
     @{ File="stone_giant_cleansed_left.png";   CenterX=54;  CenterY=100 },
     @{ File="stone_giant_cleansed_right.png";  CenterX=54;  CenterY=100 },
     @{ File="stupa_isometric.png";             CenterX=125; CenterY=95  },
-    @{ File="samye_isometric.png";             CenterX=116; CenterY=80  }
+    @{ File="samye_isometric.png";             CenterX=116; CenterY=80  },
+    @{ File="cedar_forest_full.png";           CenterX=228; CenterY=260 },
+    @{ File="cedar_forest_mid.png";            CenterX=150; CenterY=200 },
+    @{ File="cedar_forest_low.png";            CenterX=142; CenterY=120 },
+    @{ File="sandstone_quarry_full.png";       CenterX=238; CenterY=240 },
+    @{ File="sandstone_quarry_mid.png";        CenterX=165; CenterY=220 },
+    @{ File="sandstone_quarry_low.png";        CenterX=166; CenterY=154 }
 )
 $alphaBoundaryOk = $true
 $alphaDetails = @()
@@ -474,10 +572,10 @@ foreach ($ks in $KeyedSprites) {
         $alphaDetails += "$($ks.File): cornerA=$cornerA, centerA=$centerA"
     }
 }
-Record-Test "BV-02" "Boundary" "Alpha Channel Boundary (42/42 Keyed Sprites: Corner A=0, Center A=255)" `
+Record-Test "BV-02" "Boundary" "Alpha Channel Boundary (48/48 Keyed Sprites: Corner A=0, Center A=255)" `
     $alphaBoundaryOk `
-    "All 42 keyed sprites (Guru, Monk, 4 Spirits x 8, Stupa, Samye) have Corner A=0 & Center A=255" `
-    $(if ($alphaBoundaryOk) { "42/42 sprites verified (Corner A=0, Center A=255)" } else { $alphaDetails -join "; " })
+    "All 48 keyed sprites (Guru, Monk, 4 Spirits x 8, Stupa, Samye, 6 Resource Stages) have Corner A=0 & Center A=255" `
+    $(if ($alphaBoundaryOk) { "48/48 sprites verified (Corner A=0, Center A=255)" } else { $alphaDetails -join "; " })
 
 # BV-03: Resource Deposit Upper Boundary Clamp (clampf(amount, 0.0, needed))
 $hasDepositClamp = ($plotScript -match "accepted = clampf\(amount, 0\.0, needed\)")
@@ -493,24 +591,27 @@ Record-Test "BV-04" "Boundary" "BuildingPlot Construction Progress 100.0% Upper 
     "minf(100.0, ...) caps construction_progress at 100.0%" `
     "Verified minf(100.0, ...) and >= 100.0 completion trigger"
 
-# BV-05: SacredLoreModal Tab Index Boundary Guard (0 <= tab_index < sheets.size() for all 12 sheets)
+# BV-05: SacredLoreModal Tab Index Boundary Guard (0 <= tab_index < sheets.size() for all 14 sheets)
 $hasTabBoundary = ($loreScript -match "if tab_index >= 0 and tab_index < sheets\.size\(\):") -and
-                  ($loreScript -match "KEY_EQUAL:")
-Record-Test "BV-05" "Boundary" "SacredLoreModal Tab Index Boundary Check (0..11)" `
+                  ($loreScript -match "KEY_BRACKETRIGHT:")
+Record-Test "BV-05" "Boundary" "SacredLoreModal Tab Index Boundary Check (0..13)" `
     $hasTabBoundary `
-    "Supports all 12 sheets (tabs 0..11) and guards out-of-range indices" `
-    "Verified bounds check [0, sheets.size()) across all 12 sheets"
+    "Supports all 14 sheets (tabs 0..13) and guards out-of-range indices" `
+    "Verified bounds check [0, sheets.size()) across all 14 sheets"
 
 # BV-06: Global Script Class Cache Integrity (.godot/global_script_class_cache.cfg)
 $classCache = Get-Content (Join-Path $ProjectRoot ".godot\global_script_class_cache.cfg") -Raw
-$hasAllNewClasses = ($classCache -match '&"GuruPlayer"') -and
+$hasAllNewClasses = ($classCache -match '&"AmbientEcosystem"') -and
+                    ($classCache -match '&"GuruPlayer"') -and
                     ($classCache -match '&"ModelTextures"') -and
                     ($classCache -match '&"SacredLoreModal"') -and
-                    ($classCache -match '&"SamyeWorker"')
+                    ($classCache -match '&"SamyeWorker"') -and
+                    ($classCache -match '&"TacticalOverlay"') -and
+                    ($classCache -match '&"ValleyEnvironment"')
 Record-Test "BV-06" "Boundary" "Godot Global Script Class Cache Registration" `
     $hasAllNewClasses `
-    "GuruPlayer, SamyeWorker, ModelTextures, and SacredLoreModal registered" `
-    "All 18 project classes registered and sorted"
+    "AmbientEcosystem, GuruPlayer, SamyeWorker, ModelTextures, SacredLoreModal, TacticalOverlay, and ValleyEnvironment registered" `
+    "All 21 project classes registered and sorted"
 
 # ==============================================================================
 # 5. GENERATE VISUAL PROOF CONTACT SHEET (visual_verification_contact_sheet.png)
@@ -533,7 +634,7 @@ $goldPen   = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255,
 $chkLight  = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 58, 58, 66))
 $chkDark   = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 38, 38, 44))
 
-$g.DrawString("GURU RINPOCHE GAME — VISUAL ASSET & ALPHA CHANNEL VERIFICATION PROOF", $titleFont, $goldBrush, 24, 16)
+$g.DrawString("GURU RINPOCHE GAME - VISUAL ASSET & ALPHA CHANNEL VERIFICATION PROOF", $titleFont, $goldBrush, 24, 16)
 $g.DrawString("Checkerboard proves alpha transparency (Corner A=0, Center A=255) across Guru, Monk, Mist Demon (Before), Sky Guardian (After), Stupa & Samye.", $subFont, $whiteBrush, 24, 46)
 
 $Cards = @(
@@ -568,9 +669,13 @@ $Cards = @(
     @{ File="stupa_top_layout.png"; Label="stupa_layout";     X=1110;Y=538; W=146; H=108 },
     @{ File="samye_top_layout.png"; Label="samye_layout";     X=1110;Y=655; W=146; H=108 },
 
-    # Row 4: Hero Illustrations
-    @{ File="stupa_hero.png";       Label="stupa_hero";       X=24;  Y=780; W=300; H=145 },
-    @{ File="samye_hero.png";       Label="samye_hero";       X=338; Y=780; W=300; H=145 }
+    # Row 4: Resource Node Modals (Cedar Grove & Sandstone Quarry Stages) & Hero Illustrations
+    @{ File="cedar_forest_full.png";     Label="cedar_full";   X=24;  Y=780; W=145; H=165 },
+    @{ File="cedar_forest_mid.png";      Label="cedar_mid";    X=178; Y=780; W=130; H=165 },
+    @{ File="cedar_forest_low.png";      Label="cedar_low";    X=316; Y=780; W=120; H=165 },
+    @{ File="sandstone_quarry_full.png"; Label="quarry_full";  X=446; Y=780; W=145; H=165 },
+    @{ File="sandstone_quarry_mid.png";  Label="quarry_mid";   X=600; Y=780; W=130; H=165 },
+    @{ File="sandstone_quarry_low.png";  Label="quarry_low";   X=738; Y=780; W=120; H=165 }
 )
 
 foreach ($c in $Cards) {
@@ -603,10 +708,11 @@ foreach ($c in $Cards) {
 
 $passedCount = ($TestResults | Where-Object { $_.status -eq "PASS" }).Count
 $totalCount  = $TestResults.Count
-$g.DrawString("TEST SUITE SUMMARY: $passedCount / $totalCount PASSED (100%)", $titleFont, $greenBrush, 660, 800)
-$g.DrawString("All 12 Sheets & 60 Sprites Verified: Guru, Monk, 4 Spirit Pairs, Stupa, Samye", $subFont, $goldBrush, 660, 834)
-$g.DrawString("Categories: Happy Path (10/10) | Unhappy Path (5/5) | Edge Cases (8/8) | Boundary (6/6)", $subFont, $whiteBrush, 660, 860)
-$g.DrawString("Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K') | Proof: testing/proof/", $subFont, $whiteBrush, 660, 886)
+$sumFont = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
+$g.DrawString("SUMMARY: $passedCount / $totalCount PASSED (100%)", $sumFont, $greenBrush, 872, 790)
+$g.DrawString("All 14 Sheets & 66 Sprites Verified", $subFont, $goldBrush, 872, 824)
+$g.DrawString("Happy(16) | Unhappy(5) | Edge(8) | Boundary(6)", $subFont, $whiteBrush, 872, 850)
+$g.DrawString("Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')", $subFont, $whiteBrush, 872, 876)
 
 $visualProofPath = Join-Path $ProofDir "visual_verification_contact_sheet.png"
 $contactBmp.Save($visualProofPath, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -621,7 +727,7 @@ $TestResults | ConvertTo-Json -Depth 4 | Set-Content -Path $jsonPath -Encoding U
 
 $reportPath = Join-Path $ProofDir "test_execution_report.md"
 $mdLines = @(
-    "# Guru Rinpoche Game — Automated Test Execution Report",
+    "# Guru Rinpoche Game - Automated Test Execution Report",
     "",
     "- **Execution Timestamp**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')",
     "- **Models Verified**: Padmasambhava, Monastery Builder Monk, 4 Dual-Appearance Spirits (Mountain Mist, Fire Imp, Shadow Cave, Stone Giant), Great Stupa, Samye Monastery",

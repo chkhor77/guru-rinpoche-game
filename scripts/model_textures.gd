@@ -91,6 +91,14 @@ const SAMYE_SIDE_RIGHT := "res://assets/sprites/samye_side_right.png"
 const SAMYE_TOP_LAYOUT := "res://assets/sprites/samye_top_layout.png"
 const SAMYE_HERO       := "res://assets/sprites/samye_hero.png"
 
+# --- Sacred Resource Nodes (Cedar Grove & Sandstone Quarry — 3 Harvest Stages Each) ---
+const CEDAR_FOREST_FULL     := "res://assets/sprites/cedar_forest_full.png"
+const CEDAR_FOREST_MID      := "res://assets/sprites/cedar_forest_mid.png"
+const CEDAR_FOREST_LOW      := "res://assets/sprites/cedar_forest_low.png"
+const SANDSTONE_QUARRY_FULL := "res://assets/sprites/sandstone_quarry_full.png"
+const SANDSTONE_QUARRY_MID  := "res://assets/sprites/sandstone_quarry_mid.png"
+const SANDSTONE_QUARRY_LOW  := "res://assets/sprites/sandstone_quarry_low.png"
+
 # --- Full Reference Model Sheets (for SacredLoreModal) ---
 const SHEET_PADMASAMBHAVA         := "res://assets/sheets/padmasambhava_sheet.jpg"
 const SHEET_STUPA                 := "res://assets/sheets/stupa_sheet.jpg"
@@ -104,6 +112,8 @@ const SHEET_SHADOW_CAVE_CORRUPTED := "res://assets/sheets/shadow_cave_corrupted_
 const SHEET_SHADOW_CAVE_CLEANSED  := "res://assets/sheets/shadow_cave_cleansed_sheet.jpg"
 const SHEET_STONE_GIANT_CORRUPTED := "res://assets/sheets/stone_giant_corrupted_sheet.jpg"
 const SHEET_STONE_GIANT_CLEANSED  := "res://assets/sheets/stone_giant_cleansed_sheet.jpg"
+const SHEET_CEDAR_FOREST          := "res://assets/sheets/cedar_forest_sheet.jpg"
+const SHEET_SANDSTONE_QUARRY      := "res://assets/sheets/sandstone_quarry_sheet.jpg"
 
 static var _cache: Dictionary = {}
 
@@ -141,3 +151,25 @@ static func get_tex(res_path: String) -> Texture2D:
 ## Clears the static texture cache (useful for hot-reloading assets in development tools).
 static func clear_cache() -> void:
 	_cache.clear()
+
+
+## Generates and caches a smooth radial glow texture for PointLight2D sanctuary lanterns and auras.
+static func create_radial_glow_texture(size: int = 128) -> GradientTexture2D:
+	var cache_key := "__radial_glow_%d" % size
+	if _cache.has(cache_key):
+		return _cache[cache_key] as GradientTexture2D
+
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 1.0])
+
+	var gtex := GradientTexture2D.new()
+	gtex.width = size
+	gtex.height = size
+	gtex.fill = GradientTexture2D.FILL_RADIAL
+	gtex.fill_from = Vector2(0.5, 0.5)
+	gtex.fill_to = Vector2(0.5, 0.0)
+	gtex.gradient = grad
+
+	_cache[cache_key] = gtex
+	return gtex

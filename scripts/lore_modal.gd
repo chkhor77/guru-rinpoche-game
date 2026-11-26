@@ -92,6 +92,18 @@ var sheets: Array[Dictionary] = [
 		"subtitle": "After Cleansing: Temple Guardian Giant — \"Learning Flexibility and Patience.\"",
 		"path": ModelTextures.SHEET_STONE_GIANT_CLEANSED,
 		"tex": null
+	},
+	{
+		"title": "13. Cedar Grove",
+		"subtitle": "Resource Modal: Sacred Himalayan Cedar Grove — \"Living Timber Harvested with Mindfulness.\"",
+		"path": ModelTextures.SHEET_CEDAR_FOREST,
+		"tex": null
+	},
+	{
+		"title": "14. Stone Quarry",
+		"subtitle": "Resource Modal: Sacred Himalayan Sandstone Quarry — \"Foundation Stones of Wisdom.\"",
+		"path": ModelTextures.SHEET_SANDSTONE_QUARRY,
+		"tex": null
 	}
 ]
 
@@ -161,6 +173,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				current_tab = 10; queue_redraw(); get_viewport().set_input_as_handled()
 			elif k == KEY_EQUAL:
 				current_tab = 11; queue_redraw(); get_viewport().set_input_as_handled()
+			elif k == KEY_BRACKETLEFT:
+				current_tab = 12; queue_redraw(); get_viewport().set_input_as_handled()
+			elif k == KEY_BRACKETRIGHT:
+				current_tab = 13; queue_redraw(); get_viewport().set_input_as_handled()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -203,16 +219,16 @@ func _draw() -> void:
 	draw_rect(modal_rect, Color(0.95, 0.80, 0.32, 1.0), false, 2.5)
 	draw_rect(modal_rect.grow(-5.0), Color(0.75, 0.58, 0.22, 0.6), false, 1.0)
 
-	# 3. Top Header & 2-Row Tabs (6 tabs per row for all 12 sheets)
+	# 3. Top Header & 2-Row Tabs (7 tabs per row for all 14 sheets)
 	tab_rects.clear()
-	var cols := 6
-	var tab_w := (modal_w - 136.0 - float(cols - 1) * 6.0) / float(cols)
+	var cols := 7
+	var tab_w := (modal_w - 136.0 - float(cols - 1) * 5.0) / float(cols)
 	var tab_h := 24.0
 
 	for i in range(sheets.size()):
 		var col_idx := i % cols
 		var row_idx := int(i / cols)
-		var tx := modal_pos.x + 14.0 + col_idx * (tab_w + 6.0)
+		var tx := modal_pos.x + 14.0 + col_idx * (tab_w + 5.0)
 		var ty := modal_pos.y + 10.0 + row_idx * (tab_h + 4.0)
 		var tr := Rect2(tx, ty, tab_w, tab_h)
 		tab_rects.append(tr)

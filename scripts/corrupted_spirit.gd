@@ -55,6 +55,8 @@ var cycle_timer: DayNightCycle = null
 var target_building: BuildingPlot = null
 var wander_direction: Vector2 = Vector2.ZERO
 var wander_timer: float = 0.0
+var is_attacking_building: bool = false
+var attack_target_offset: Vector2 = Vector2.ZERO
 
 # 4-directional turnaround textures (Before Cleansing vs. After Cleansing)
 var corrupted_dir_textures: Dictionary = {}
@@ -128,6 +130,9 @@ func _load_spirit_textures_for_archetype(arch: SpiritArchetype) -> void:
 			corrupted_sprite_scale = Vector2(0.34, 0.34)
 			cleansed_sprite_scale  = Vector2(0.32, 0.32)
 			guardian_halo_color    = Color(0.48, 0.82, 1.0, 0.75)
+			move_speed             = 64.0
+			dismantle_power_per_sec = 13.0
+			_apply_archetype_corruption_pool(80.0)
 
 		SpiritArchetype.FIRE_IMP:
 			corrupted_dir_textures[FacingDirection.DOWN]  = ModelTextures.get_tex(ModelTextures.FIRE_IMP_CORRUPTED_FRONT)
@@ -143,6 +148,9 @@ func _load_spirit_textures_for_archetype(arch: SpiritArchetype) -> void:
 			corrupted_sprite_scale = Vector2(0.35, 0.35)
 			cleansed_sprite_scale  = Vector2(0.34, 0.34)
 			guardian_halo_color    = Color(1.0, 0.68, 0.22, 0.80)
+			move_speed             = 92.0
+			dismantle_power_per_sec = 15.0
+			_apply_archetype_corruption_pool(55.0)
 
 		SpiritArchetype.SHADOW_CAVE:
 			corrupted_dir_textures[FacingDirection.DOWN]  = ModelTextures.get_tex(ModelTextures.SHADOW_CAVE_CORRUPTED_FRONT)
@@ -158,6 +166,9 @@ func _load_spirit_textures_for_archetype(arch: SpiritArchetype) -> void:
 			corrupted_sprite_scale = Vector2(0.44, 0.44)
 			cleansed_sprite_scale  = Vector2(0.44, 0.44)
 			guardian_halo_color    = Color(0.72, 0.62, 1.0, 0.80)
+			move_speed             = 70.0
+			dismantle_power_per_sec = 14.0
+			_apply_archetype_corruption_pool(75.0)
 
 		SpiritArchetype.STONE_GIANT:
 			corrupted_dir_textures[FacingDirection.DOWN]  = ModelTextures.get_tex(ModelTextures.STONE_GIANT_CORRUPTED_FRONT)
@@ -173,6 +184,20 @@ func _load_spirit_textures_for_archetype(arch: SpiritArchetype) -> void:
 			corrupted_sprite_scale = Vector2(0.40, 0.40)
 			cleansed_sprite_scale  = Vector2(0.40, 0.40)
 			guardian_halo_color    = Color(0.88, 0.78, 0.36, 0.80)
+			move_speed             = 44.0
+			dismantle_power_per_sec = 22.0
+			_apply_archetype_corruption_pool(125.0)
+
+
+func _apply_archetype_corruption_pool(pool_max: float) -> void:
+	var comp := corruption if corruption != null else (get_node_or_null("CorruptionComponent") as CorruptionComponent)
+	if comp and not comp.is_cleansed:
+		comp.max_corruption = pool_max
+		comp.current_corruption = pool_max
+
+
+func setup_archetype(arch_id: int) -> void:
+	set_archetype(clampi(arch_id, 0, 3) as SpiritArchetype)
 
 
 func set_archetype(arch: SpiritArchetype) -> void:
@@ -245,8 +270,18 @@ func _face_towards(target_pos: Vector2) -> void:
 
 
 func _process_corrupted_behavior(delta: float) -> void:
+	is_attacking_building = false
+
 	if player_target == null:
 		player_target = get_tree().get_first_node_in_group("player")
+
+	var stupa := get_tree().get_first_node_in_group("stupa") as Stupa
+	var slow_mult := stupa.get_cave_light_slow_multiplier() if (stupa and is_instance_valid(stupa)) else 1.0
+	var effective_spd := move_speed * slow_mult
+
+	# Archetype movement quirk: Fire Imp runs wildly in bursts
+	if spirit_archetype == SpiritArchetype.FIRE_IMP:
+		effective_spd *= (1.0 + 0.32 * maxf(0.0, sin(hover_phase * 2.5)))
 
 	var player_dist := 999999.0
 	if player_target:
@@ -254,7 +289,7 @@ func _process_corrupted_behavior(delta: float) -> void:
 
 	if player_dist < 140.0:
 		var dir := (player_target.global_position - global_position).normalized()
-		velocity = dir * move_speed
+		velocity = dir * effective_spd
 		return
 
 	# Target and dismantle monastery buildings
@@ -263,17 +298,25 @@ func _process_corrupted_behavior(delta: float) -> void:
 
 	if target_building:
 		var dist := global_position.distance_to(target_building.global_position)
-		if dist > 35.0:
+		if dist > 48.0:
 			var dir := (target_building.global_position - global_position).normalized()
-			velocity = dir * move_speed
+			if spirit_archetype == SpiritArchetype.SHADOW_CAVE:
+				# Shadow Cave Demon: "Unpredictable movements" lateral shadow weave
+				var perp := Vector2(-dir.y, dir.x)
+				dir = (dir + perp * sin(hover_phase * 2.6) * 0.42).normalized()
+			velocity = dir * effective_spd
 		else:
 			velocity = Vector2.ZERO
-			target_building.dismantle(dismantle_power_per_sec * delta)
+			is_attacking_building = true
+			attack_target_offset = (target_building.global_position - global_position).limit_length(46.0)
+			target_building.dismantle(dismantle_power_per_sec * delta, int(spirit_archetype))
+			if spirit_archetype == SpiritArchetype.STONE_GIANT and player_target and player_target.has_method("trigger_camera_shake"):
+				player_target.call("trigger_camera_shake", 2.2, 0.12)
 	else:
 		wander_timer -= delta
 		if wander_timer <= 0.0:
 			_pick_new_wander()
-		velocity = wander_direction * (move_speed * 0.5)
+		velocity = wander_direction * (effective_spd * 0.5)
 
 
 func _process_follow_guru_rinpoche(delta: float) -> void:
@@ -308,7 +351,7 @@ func ascend_into_stupa(stupa: Stupa) -> void:
 		return
 	is_ascended = true
 	velocity = Vector2.ZERO
-	stupa.register_ascended_dharmapala()
+	stupa.register_ascended_dharmapala(int(spirit_archetype))
 
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(self, "global_position", stupa.global_position + Vector2(0, -32), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -390,6 +433,9 @@ func _draw() -> void:
 	if not is_subjugated:
 		draw_circle(Vector2(0, 18), 20.0, Color(0.18, 0.16, 0.24, 0.38))
 
+		if is_attacking_building:
+			_draw_archetype_attack_effect()
+
 		# Karmic Confusion / Anger Gauge above the Wrathful Spirit
 		var bar_width := 46.0
 		var bar_height := 6.0
@@ -405,3 +451,47 @@ func _draw() -> void:
 		draw_circle(Vector2(0, halo_y), 32.0, Color(guardian_halo_color.r, guardian_halo_color.g, guardian_halo_color.b, 0.16))
 		draw_arc(Vector2(0, halo_y), 30.0, 0.0, TAU, 32, guardian_halo_color, 2.0)
 		draw_circle(Vector2(0, halo_y - 34.0), 3.5, Color(1.0, 0.92, 0.45, 0.95))
+
+
+func _draw_archetype_attack_effect() -> void:
+	var t := hover_phase * 1.6
+	match spirit_archetype:
+		SpiritArchetype.MIST_DEMON:
+			# Modal Ability: "Creates Fog · Hides Pathways · Swirling Mist Illusions"
+			for i in range(4):
+				var frac := float(i + 1) / 4.0
+				var puff_pos := attack_target_offset * frac + Vector2(cos(t + i * 1.5) * 10.0, sin(t * 1.3 + i) * 7.0)
+				draw_circle(puff_pos, 10.0 + frac * 8.0, Color(0.55, 0.62, 0.82, 0.38))
+				draw_arc(puff_pos, 12.0 + frac * 6.0, t + i, t + i + PI * 1.2, 16, Color(0.82, 0.84, 0.96, 0.55), 2.0)
+
+		SpiritArchetype.FIRE_IMP:
+			# Modal Ability: "Uncontrolled Sparks · Runs Wildly · Reacts Strongly to Frustration"
+			draw_circle(Vector2(0, -10), 26.0 + sin(t * 3.0) * 4.0, Color(0.95, 0.32, 0.12, 0.28))
+			for i in range(6):
+				var spark_phase := fmod(t * 2.2 + float(i) * 0.6, 1.0)
+				var side := sin(t * 4.0 + i * 2.1) * 14.0
+				var normal := Vector2(-attack_target_offset.y, attack_target_offset.x).normalized()
+				var sp_pos := attack_target_offset * spark_phase + normal * side
+				draw_circle(sp_pos, 4.5 * (1.0 - spark_phase * 0.4), Color(1.0, 0.48, 0.14, 0.85))
+				draw_circle(sp_pos, 2.2, Color(1.0, 0.92, 0.35, 0.95))
+
+		SpiritArchetype.SHADOW_CAVE:
+			# Modal Ability: "Creates Darker Shadows · Unstable Crystal Energy · Cracked Lantern"
+			draw_circle(Vector2(0, -8), 28.0, Color(0.14, 0.08, 0.24, 0.42))
+			var prev := Vector2(0, -8)
+			for seg in range(1, 5):
+				var frac := float(seg) / 4.0
+				var jitter := Vector2(sin(t * 5.0 + seg * 2.3) * 9.0, cos(t * 4.5 + seg * 1.9) * 9.0)
+				var next_pt := attack_target_offset * frac + (jitter if seg < 4 else Vector2.ZERO)
+				draw_line(prev, next_pt, Color(0.72, 0.38, 0.98, 0.88), 2.4)
+				prev = next_pt
+
+		SpiritArchetype.STONE_GIANT:
+			# Modal Ability: "Cracked Stone Hammer · Rubble & Fallen Stones · Moves Slowly with Great Force"
+			var slam := absf(sin(t * 1.8))
+			var ring_r := 16.0 + slam * 28.0
+			draw_arc(attack_target_offset * 0.6, ring_r, 0.0, TAU, 24, Color(0.62, 0.56, 0.46, (1.0 - slam) * 0.85), 3.0)
+			for i in range(4):
+				var ang := t * 1.2 + float(i) * (TAU / 4.0)
+				var rock_pos := attack_target_offset * 0.5 + Vector2(cos(ang), sin(ang)) * (12.0 + slam * 14.0)
+				draw_rect(Rect2(rock_pos - Vector2(4, 4), Vector2(8, 7)), Color(0.46, 0.44, 0.40, 0.90))

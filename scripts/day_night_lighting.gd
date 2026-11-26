@@ -10,11 +10,11 @@ extends CanvasModulate
 ## Warm morning/daylight: bright soft gold and clean daylight
 @export var day_color: Color = Color(1.0, 0.98, 0.92, 1.0)
 ## Sunset / dusk transition
-@export var dusk_color: Color = Color(0.95, 0.65, 0.45, 1.0)
-## Mystical night: deep indigo / moonlit navy that lets golden auras pop
-@export var night_color: Color = Color(0.22, 0.25, 0.42, 1.0)
+@export var dusk_color: Color = Color(0.96, 0.72, 0.54, 1.0)
+## Luminous moonlit sapphire night: preserves sprite colors, building details & attack FX clearly
+@export var night_color: Color = Color(0.54, 0.62, 0.82, 1.0)
 ## Dawn / sunrise transition
-@export var dawn_color: Color = Color(0.98, 0.82, 0.65, 1.0)
+@export var dawn_color: Color = Color(1.0, 0.88, 0.72, 1.0)
 
 ## Optional Gradient to sample from (overrides the 4 colors above if set)
 @export var custom_gradient: Gradient

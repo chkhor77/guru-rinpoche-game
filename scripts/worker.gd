@@ -126,6 +126,32 @@ func apply_mantra_boost(duration: float = 3.0) -> void:
 	queue_redraw()
 
 
+## Called when Guru Rinpoche rings the Sacred Rally Bell [Q]
+func assign_rally_target(rally_node: Node2D) -> void:
+	if cycle_timer and cycle_timer.is_night():
+		return
+	if rally_node is BuildingPlot:
+		var plot := rally_node as BuildingPlot
+		if plot.needs_work():
+			target_building = plot
+			current_state = State.BUILDING
+			think_delay_timer = 0.0
+		elif carried_amount > 0.0 and plot.needs_resource(carried_type):
+			target_building = plot
+			current_state = State.HAULING
+			think_delay_timer = 0.0
+		elif current_state == State.IDLE:
+			target_building = plot
+			think_delay_timer = 0.0
+	elif rally_node is ResourceNode:
+		var rnode := rally_node as ResourceNode
+		if rnode.is_available() and carried_amount <= 0.0:
+			target_resource = rnode
+			current_state = State.MOVING_TO_RESOURCE
+			think_delay_timer = 0.0
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
 	_check_guru_blessing()
 
@@ -137,6 +163,11 @@ func _physics_process(delta: float) -> void:
 		speed_mult *= 2.0
 	elif is_blessed:
 		speed_mult *= 1.4
+
+	if is_inside_tree():
+		var stupa := get_tree().get_first_node_in_group("stupa") as Stupa
+		if stupa:
+			speed_mult *= stupa.get_courage_flame_speed_multiplier()
 
 	var effective_speed := move_speed * speed_mult
 
@@ -383,6 +414,8 @@ func _find_building_needing_work() -> BuildingPlot:
 	for node in get_tree().get_nodes_in_group("building_plots"):
 		var plot := node as BuildingPlot
 		if plot and plot.needs_work():
+			if plot.is_rally_priority:
+				return plot
 			candidates.append(plot)
 	if candidates.is_empty():
 		return null
@@ -394,6 +427,8 @@ func _find_building_needing_resource(type: ResourceNode.ResourceType) -> Buildin
 	for node in get_tree().get_nodes_in_group("building_plots"):
 		var plot := node as BuildingPlot
 		if plot and plot.needs_resource(type):
+			if plot.is_rally_priority:
+				return plot
 			candidates.append(plot)
 	if candidates.is_empty():
 		return null
@@ -405,6 +440,8 @@ func _find_nearest_resource(type: ResourceNode.ResourceType) -> ResourceNode:
 	for node in get_tree().get_nodes_in_group("resource_nodes"):
 		var r_node := node as ResourceNode
 		if r_node and r_node.resource_type == type and r_node.is_available():
+			if r_node.is_rally_priority:
+				return r_node
 			candidates.append(r_node)
 
 	if candidates.is_empty():

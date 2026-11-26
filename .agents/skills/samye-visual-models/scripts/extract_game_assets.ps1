@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Extracts and processes game sprites, isometric models, and UI portraits from the
     Samye Monastery, Stupa, Padmasambhava, and Monastery Builder Monk reference sheets.
@@ -344,7 +344,7 @@ public static class SpriteCleaner {
                 for (int x = 2; x < w - 2; x++) {
                     if (!visited[x, y]) {
                         Color c = dst.GetPixel(x, y);
-                        if (c.A > 0 && IsCardBg(c, b1, b2, b3, b4, bgTol - 8)) {
+                        if (c.A > 0 && IsCardBg(c, b1, b2, b3, b4, Math.Max(8, bgTol - 2))) {
                             dst.SetPixel(x, y, Color.FromArgb(0, c.R, c.G, c.B));
                         }
                     }
@@ -754,6 +754,24 @@ if (Test-Path $sgClnPath) {
         (New-Object System.Drawing.Rectangle(14, 52, 78, 132))
     )
     $sgCln.Dispose()
+}
+
+# 10. Sacred Himalayan Cedar Grove & Sandstone Quarry (3 Harvest Stages Each: Full, Mid, Low)
+$cfPath = Join-Path $ResourcesDir "cedar_forest_sheet.jpg"
+if (Test-Path $cfPath) {
+    $cf = [System.Drawing.Bitmap]::FromFile($cfPath)
+    Save-CardSpiritCrop $cf 36  123 456 526 "cedar_forest_full.png" 28 $true
+    Save-CardSpiritCrop $cf 540 181 302 400 "cedar_forest_mid.png"  28 $true
+    Save-CardSpiritCrop $cf 893 335 284 238 "cedar_forest_low.png"  28 $true
+    $cf.Dispose()
+}
+$sqPath = Join-Path $ResourcesDir "sandstone_quarry_sheet.jpg"
+if (Test-Path $sqPath) {
+    $sq = [System.Drawing.Bitmap]::FromFile($sqPath)
+    Save-CardSpiritCrop $sq 24  119 476 478 "sandstone_quarry_full.png" 28 $true
+    Save-CardSpiritCrop $sq 519 154 330 444 "sandstone_quarry_mid.png"  28 $true
+    Save-CardSpiritCrop $sq 879 289 332 308 "sandstone_quarry_low.png"  26 $true
+    $sq.Dispose()
 }
 
 Write-Output "All game assets extracted successfully to $SpritesDir"
