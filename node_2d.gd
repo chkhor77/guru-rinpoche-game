@@ -49,6 +49,11 @@ var aura_night_light: PointLight2D = null
 
 ## Eight Manifestations stance system
 var current_manifestation: int = 0
+var stance_switch_cooldown: float = 0.0
+var stance_label_progress: float = 1.0
+var active_stance_name: String = "COMPASSION"
+var _manifestation_frames: SpriteFrames = null
+var _overlay_sprite: Sprite2D = null
 
 
 func _ready() -> void:
@@ -90,6 +95,14 @@ func _setup_guru_turnaround_sprites() -> void:
 		sprite.scale = base_sprite_scale
 		sprite.position = sprite_foot_offset
 
+	# Paper doll overlay: child Sprite2D for manifestation stance visuals
+	_overlay_sprite = Sprite2D.new()
+	_overlay_sprite.name = "ManifestationOverlay"
+	_overlay_sprite.scale = base_sprite_scale
+	_overlay_sprite.position = sprite_foot_offset
+	_overlay_sprite.z_index = 1  # Always on top of base sprite
+	add_child(_overlay_sprite)
+
 
 func _apply_facing_texture(facing: FacingDirection) -> void:
 	current_facing = facing
@@ -126,12 +139,67 @@ func _unhandled_input(event: InputEvent) -> void:
 		is_helping_build = false
 
 func SwitchManifestation() -> void:
+	if stance_switch_cooldown > 0.0:
+		return
+
 	current_manifestation = (current_manifestation + 1) % 8
 	var manifest := Manifestation.ManifestationData.get(current_manifestation) as Dictionary
-	if sprite:
-		var tex := ModelTextures.get_tex(manifest.sprite_overlay)
-		if tex:
-			sprite.texture = tex
+	if manifest.is_empty():
+		return
+
+	active_stance_name = manifest.name
+	stance_label_progress = 0.0
+
+	# Set cooldown from the manifestation data, default 5.0 seconds
+	stance_switch_cooldown = float(manifest.get("cooldown", 5.0))
+
+	# Load overlay SpriteFrames resource (the .tres file) properly
+	var overlay_path: String = "res://resources/manifestations/" + manifest.sprite_overlay + ".tres"
+	if ResourceLoader.exists(overlay_path):
+		_manifestation_frames = load(overlay_path) as SpriteFrames
+	else:
+		# Fallback: try with just the name for editor environments
+		_manifestation_frames = load(overlay_path) as SpriteFrames
+
+	# Apply the overlay texture to the paper doll sprite
+	_apply_manifestation_overlay(current_facing)
+
+	# Notify the HUD about the stance change if it exists
+	if is_inside_tree():
+		var hud := get_tree().get_first_node_in_group("hud_node") as Node2D
+		if hud and hud.has_method("set_active_stance"):
+			hud.call("set_active_stance", active_stance_name)
+	queue_redraw()
+
+
+func _get_manifestation_texture_for_facing(facing: FacingDirection) -> Texture2D:
+	if _manifestation_frames == null:
+		return null
+	var anim_name := ""
+	match facing:
+		FacingDirection.DOWN:
+			anim_name = "idle_down"
+		FacingDirection.UP:
+			anim_name = "idle_up"
+		FacingDirection.LEFT:
+			anim_name = "idle_left"
+		FacingDirection.RIGHT:
+			anim_name = "idle_right"
+	if _manifestation_frames.has_animation(anim_name):
+		return _manifestation_frames.get_frame_texture(anim_name, 0) as Texture2D
+	return null
+
+
+## Sets the paper-doll overlay sprite to the current manifestation's directional texture.
+## The base sprite is never modified — only the overlay child Sprite2D changes.
+func _apply_manifestation_overlay(facing: FacingDirection) -> void:
+	if _overlay_sprite == null:
+		return
+	if _manifestation_frames == null:
+		_overlay_sprite.texture = null
+		return
+	var tex := _get_manifestation_texture_for_facing(facing)
+	_overlay_sprite.texture = tex
 
 
 ## Triggers the active phase action (Day Mantra / Build or Night Vajra Purification Pulse)
@@ -249,6 +317,14 @@ func _process(delta: float) -> void:
 		rally_wave_progress = minf(1.0, rally_wave_progress + delta / 0.55)
 		needs_redraw = true
 
+	if stance_switch_cooldown > 0.0:
+		stance_switch_cooldown = maxf(0.0, stance_switch_cooldown - delta)
+		needs_redraw = true
+
+	if stance_label_progress < 1.0:
+		stance_label_progress = minf(1.0, stance_label_progress + delta / 1.4)
+		needs_redraw = true
+
 	if shake_timer > 0.0:
 		shake_timer = maxf(0.0, shake_timer - delta)
 		if camera:
@@ -295,11 +371,23 @@ func _update_directional_sprite(direction: Vector2, delta: float) -> void:
 		var bob := sin(walk_anim_time) * 2.5
 		sprite.position = sprite_foot_offset + Vector2(0.0, bob)
 		sprite.scale = base_sprite_scale * Vector2(1.0, 1.0 + sin(walk_anim_time * 2.0) * 0.02)
+
+		# Sync overlay sprite to match base position & scale
+		_apply_manifestation_overlay(current_facing)
+		if _overlay_sprite:
+			_overlay_sprite.position = sprite.position
+			_overlay_sprite.scale = sprite.scale
 	else:
 		walk_anim_time += delta * 2.5
 		var breath := sin(walk_anim_time) * 0.015
 		sprite.position = sprite_foot_offset
 		sprite.scale = base_sprite_scale * Vector2(1.0 - breath * 0.5, 1.0 + breath)
+
+		# Sync overlay sprite to match base position & scale
+		_apply_manifestation_overlay(current_facing)
+		if _overlay_sprite:
+			_overlay_sprite.position = sprite.position
+			_overlay_sprite.scale = sprite.scale
 
 
 func _get_nearest_building_plot(max_dist: float) -> BuildingPlot:
@@ -349,3 +437,17 @@ func _draw() -> void:
 
 		# Radiant golden mantra text
 		draw_string(ThemeDB.fallback_font, Vector2(-90, float_y + 2), chant_text, HORIZONTAL_ALIGNMENT_CENTER, 180, 14, Color(1.0, 0.95, 0.5, alpha))
+
+	# Floating Manifestation Stance Name (when switching stances)
+	if stance_label_progress < 1.0:
+		var s_float_y := -128.0 - (stance_label_progress * 32.0)
+		var s_alpha := (1.0 - stance_label_progress)
+
+		# Azure wisdom background aura for the stance name
+		var s_bg := Rect2(-120, s_float_y - 16, 240, 24)
+		draw_rect(s_bg, Color(0.08, 0.12, 0.18, s_alpha * 0.70))
+		draw_rect(s_bg, Color(0.40, 0.75, 1.0, s_alpha * 0.82), false, 1.8)
+
+		# Radiant cyan-light manifestation name
+		draw_string(ThemeDB.fallback_font, Vector2(0, s_float_y + 2), "✨ " + active_stance_name + " ✨", HORIZONTAL_ALIGNMENT_CENTER, 240, 16, Color(0.55, 0.88, 1.0, s_alpha))
+

@@ -17,6 +17,8 @@ var raid_pulse_phase: float = 0.0
 var active_raid_alerts: Array[Dictionary] = []
 var _had_alerts_last_frame: bool = false
 var _cycle_timer: DayNightCycle = null
+var _phase_manager: MonasteryPhaseManager = null
+var _grid_pulse_phase: float = 0.0
 
 var touch_btn_container: HBoxContainer = null
 var chant_btn: Button = null
@@ -29,6 +31,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	touch_controls_visible = DisplayServer.is_touchscreen_available()
 	_cycle_timer = GameClock
+	_phase_manager = PhaseManager
 	if _cycle_timer:
 		_cycle_timer.day_started.connect(func(_day: int) -> void:
 			active_raid_alerts.clear()
@@ -164,9 +167,14 @@ func _apply_joystick_to_player() -> void:
 
 func _process(delta: float) -> void:
 	raid_pulse_phase += delta * 6.0
+
+	# Animate grid pulse phase for defense grid visuals
+	_grid_pulse_phase = fmod(_grid_pulse_phase + delta * 1.8, TAU)
+
 	_collect_raid_alerts()
 	var has_alerts := not active_raid_alerts.is_empty()
-	if has_alerts or _had_alerts_last_frame or touch_controls_visible:
+	var is_defending := _phase_manager != null and _phase_manager.can_place_defenders()
+	if has_alerts or _had_alerts_last_frame or touch_controls_visible or is_defending:
 		queue_redraw()
 	_had_alerts_last_frame = has_alerts
 
@@ -256,3 +264,84 @@ func _draw() -> void:
 		draw_circle(knob_pos, 24.0, Color(0.98, 0.85, 0.35, 0.88))
 		draw_arc(knob_pos, 24.0, 0.0, TAU, 24, Color(1.0, 0.96, 0.75, 0.95), 2.0)
 		draw_string(ThemeDB.fallback_font, joystick_center + Vector2(-60.0, joystick_radius + 20.0), "Touch Move [T]", HORIZONTAL_ALIGNMENT_CENTER, 120, 11, Color(1.0, 0.92, 0.65, 0.85))
+
+	# 3. Draw Defense Grid during Night phase
+	_draw_defense_grid()
+
+## Draws the sacred defense grid, purification field rings, and guardian icons
+## atop the HUD layer during the Night (DEFENDING) phase.
+## World coordinates are projected to screen space via the viewport canvas transform.
+func _draw_defense_grid() -> void:
+	if _phase_manager == null or not _phase_manager.can_place_defenders():
+		return
+
+	var canvas_xform := get_viewport().get_canvas_transform()
+	if canvas_xform == null:
+		return
+
+	var half_cell := _phase_manager.grid_cell_size * 0.5
+	var field_color := _phase_manager.field_color
+
+	# 1. Draw grid cells
+	for row in range(_phase_manager.grid_rows):
+		for col in range(_phase_manager.grid_columns):
+			var world_tl := _phase_manager.grid_to_world(Vector2i(col, row)) - Vector2(half_cell, half_cell)
+			var screen_tl := canvas_xform * world_tl
+			var screen_size: Vector2 = canvas_xform.get_scale() * Vector2(_phase_manager.grid_cell_size, _phase_manager.grid_cell_size)
+			var screen_rect := Rect2(screen_tl, Vector2(absf(screen_size.x), absf(screen_size.y)))
+
+			if _phase_manager.is_cell_occupied(col, row):
+				var pulse := 0.75 + 0.25 * sin(_grid_pulse_phase + float(col + row) * 0.9)
+				var occ_col := Color(field_color.r, field_color.g, field_color.b, field_color.a * pulse * 0.45)
+				draw_rect(screen_rect, occ_col)
+				draw_rect(screen_rect, Color(field_color.r, field_color.g, field_color.b, field_color.a * pulse), false, 1.6)
+			else:
+				draw_rect(screen_rect, Color(0.25, 0.22, 0.30, 0.18))
+				draw_rect(screen_rect, Color(0.45, 0.55, 0.70, 0.30), false, 1.0)
+
+	# 2. Draw purification field rings for each active defender
+	for def_data in _phase_manager.get_defender_data_for_overlay():
+		var gpos := Vector2i(int(def_data.get("grid_col", 0)), int(def_data.get("grid_row", 0)))
+		var world_center := _phase_manager.grid_to_world(gpos)
+		var screen_center := canvas_xform * world_center
+
+		var energy_ratio := float(def_data.get("field_energy", 0.0)) / maxf(0.01, _phase_manager.max_field_energy)
+		var pulse := 0.80 + 0.20 * sin(_grid_pulse_phase + float(gpos.x + gpos.y) * 1.2)
+		var ring_alpha := field_color.a * energy_ratio * pulse
+
+		# Scale radius from world units to screen units via canvas transform
+		var scale_radius: float = canvas_xform.get_scale().x * _phase_manager.purification_field_radius
+
+		# Ground glow
+		draw_circle(screen_center, scale_radius * 0.30, Color(field_color.r, field_color.g, field_color.b, 0.12 * energy_ratio))
+
+		# Outer ring
+		draw_arc(screen_center, scale_radius * 0.30, 0.0, TAU, 36, Color(field_color.r, field_color.g, field_color.b, ring_alpha), 2.2)
+
+		# Inner luminous ring
+		var inner_radius: float = scale_radius * 0.14
+		draw_arc(screen_center, inner_radius, _grid_pulse_phase, _grid_pulse_phase + PI * 1.2, 24, Color(0.85, 0.95, 1.0, ring_alpha * 0.70), 2.0)
+
+		# Archetype-specific color tint for the core
+		var arch := int(def_data.get("archetype", 0))
+		var arch_colors := [
+			Color(0.48, 0.82, 1.0, 0.50),  # MIST -> Blue
+			Color(1.0, 0.68, 0.22, 0.50),  # FIRE -> Orange
+			Color(0.72, 0.62, 1.0, 0.50),  # SHADOW -> Purple
+			Color(0.88, 0.78, 0.36, 0.50)   # STONE -> Gold
+		]
+		var accent: Color = arch_colors[clampi(arch, 0, 3)]
+		draw_circle(screen_center, 8.0, Color(accent.r, accent.g, accent.b, ring_alpha * 0.55))
+
+	# 3. Label showing number of placed defenders
+	var count := _phase_manager.get_defender_count()
+	if count > 0:
+		var grid_w := float(_phase_manager.grid_columns) * _phase_manager.grid_cell_size
+		var grid_h := float(_phase_manager.grid_rows) * _phase_manager.grid_cell_size
+		var label_world := Vector2(
+			_phase_manager.grid_origin.x + grid_w * 0.5,
+			_phase_manager.grid_origin.y + grid_h + 10.0
+		)
+		var label_screen := canvas_xform * label_world
+		draw_string(ThemeDB.fallback_font, label_screen, "⚜ Dharmapala Defenders: %d" % count, HORIZONTAL_ALIGNMENT_CENTER, 280, 13, Color(field_color.r, field_color.g, field_color.b, 0.82))
+
