@@ -1,0 +1,41 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bsq0op2rrgfv5"]
+
+[ext_resource type="Texture2D" uid="uid://br0wa48tru74l" path="res://assets/sprites/guru_front.png" id="1_r41sg"]
+[ext_resource type="Texture2D" uid="uid://jdaylh2tqg6l" path="res://assets/sprites/guru_left.png" id="2_dwm17"]
+[ext_resource type="Texture2D" uid="uid://diypojy41ocxi" path="res://assets/sprites/guru_right.png" id="3_vticg"]
+[ext_resource type="Texture2D" uid="uid://blrwp5nfdvu64" path="res://assets/sprites/guru_back.png" id="4_8s27f"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_r41sg")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_dwm17")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_vticg")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_8s27f")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 5.0
+}]

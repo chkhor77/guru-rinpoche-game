@@ -15,31 +15,89 @@ run/main_scene="res://node_2d.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+EventBus="*res://scripts/autoload/event_bus.gd"
+GameClock="*res://scripts/day_night_cycle.gd"
+PhaseManager="*res://scripts/monastery_phase_manager.gd"
+TempleAudio="*res://scripts/audio_manager.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/size/viewport_width=1152
-window/size/viewport_height=648
 
 [input]
 
-move_up={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":87), Object(InputEventJoypadButton,"button_index":12)] }
-move_down={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":83), Object(InputEventJoypadButton,"button_index":13)] }
-move_left={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":65), Object(InputEventJoypadButton,"button_index":14)] }
-move_right={ "deadzone": 0.5, "events": [Object(InputEventKey,"keycode":68), Object(InputEventJoypadButton,"button_index":15)] }
-purify={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":32)] }
-rally_bell={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":81)] }
-open_lore={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":76)] }
-close_modal={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":4194305)] }
-toggle_touch_controls={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":84)] }
-restart_run={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":82)] }
-lore_tab_next={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":4194321)] }
-lore_tab_prev={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":4194319)] }
-
-[physics]
-
-; Pure 2D game — no 3D physics engine required.
+move_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":87,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":12,"pressure":0.0,"pressed":false,"script":null)
+]
+}
+move_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":83,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":13,"pressure":0.0,"pressed":false,"script":null)
+]
+}
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":65,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":14,"pressure":0.0,"pressed":false,"script":null)
+]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":68,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":15,"pressure":0.0,"pressed":false,"script":null)
+]
+}
+purify={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":32,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+rally_bell={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":81,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+open_lore={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":76,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+close_modal={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194305,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+toggle_touch_controls={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":84,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+restart_run={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":82,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+lore_manifestation_switch={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":81,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+lore_tab_next={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194321,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+lore_tab_prev={
+"deadzone": 0.0,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194319,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 
 [layer_names]
 
@@ -48,24 +106,6 @@ lore_tab_prev={ "deadzone": 0.0, "events": [Object(InputEventKey,"keycode":41943
 2d_physics/layer_3="AuraFields"
 2d_physics/layer_4="Structures"
 2d_physics/layer_5="Dharmapalas"
-
-[autoload]
-
-; Autoload names deliberately DIFFER from their script class_names. When an
-; autoload name collides with a class_name, GDScript resolves the identifier to
-; the class (a static) in value position, so `x = DayNightCycle` fails with
-; "cannot be assigned" and `DayNightCycle.method()` calls a non-static method
-; on the class. Distinct names keep both usable:
-;   GameClock  -> the live DayNightCycle instance  (class_name DayNightCycle for types/enums)
-;   PhaseManager -> the live MonasteryPhaseManager instance
-;   TempleAudio  -> the live MonasteryAudio instance
-; EventBus is listed FIRST so later autoloads can connect to it in their _ready().
-; NB: the leading "*" prefix marks each autoload ENABLED; without it the entry
-; is registered but disabled and its name never becomes a global identifier.
-EventBus="*res://scripts/autoload/event_bus.gd"
-GameClock="*res://scripts/day_night_cycle.gd"
-PhaseManager="*res://scripts/monastery_phase_manager.gd"
-TempleAudio="*res://scripts/audio_manager.gd"
 
 [rendering]
 

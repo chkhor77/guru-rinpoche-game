@@ -47,6 +47,9 @@ var shake_timer: float = 0.0
 var active_rally_target: Node2D = null
 var aura_night_light: PointLight2D = null
 
+## Eight Manifestations stance system
+var current_manifestation: int = 0
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -102,6 +105,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		ring_sacred_rally_bell()
 		return
 
+	if event.is_action("lore_manifestation_switch") and event.is_pressed() and not event.is_echo():
+		SwitchManifestation()
+		get_viewport().set_input_as_handled()
+		return
+
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
@@ -116,6 +124,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		execute_primary_action()
 	elif not event.is_pressed():
 		is_helping_build = false
+
+func SwitchManifestation() -> void:
+	current_manifestation = (current_manifestation + 1) % 8
+	var manifest := Manifestation.ManifestationData.get(current_manifestation) as Dictionary
+	if sprite:
+		var tex := ModelTextures.get_tex(manifest.sprite_overlay)
+		if tex:
+			sprite.texture = tex
 
 
 ## Triggers the active phase action (Day Mantra / Build or Night Vajra Purification Pulse)

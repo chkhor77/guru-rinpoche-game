@@ -1,20 +1,20 @@
 [gd_scene format=3 uid="uid://cfar6do60ed7o"]
 
-[ext_resource type="Script" path="res://scripts/day_night_lighting.gd" id="2_light"]
+[ext_resource type="Script" uid="uid://cyq4tu1i3qkcm" path="res://scripts/day_night_lighting.gd" id="2_light"]
 [ext_resource type="Script" uid="uid://djetkli1eky27" path="res://node_2d.gd" id="4_player"]
 [ext_resource type="Texture2D" uid="uid://cf60pjn8n3s0l" path="res://icon.svg" id="5_icon"]
-[ext_resource type="Script" path="res://scripts/hud.gd" id="6_hud"]
-[ext_resource type="Script" path="res://scripts/purification_aura.gd" id="7_aura"]
-[ext_resource type="Script" path="res://scripts/corrupted_spirit.gd" id="8_spirit"]
-[ext_resource type="Script" path="res://scripts/corruption_component.gd" id="9_corp"]
-[ext_resource type="Script" path="res://scripts/building_plot.gd" id="10_plot"]
-[ext_resource type="Script" path="res://scripts/resource_node.gd" id="11_res"]
-[ext_resource type="Script" path="res://scripts/worker.gd" id="12_worker"]
-[ext_resource type="Script" path="res://scripts/night_wave_spawner.gd" id="13_spawner"]
-[ext_resource type="Script" path="res://scripts/stupa.gd" id="14_stupa"]
-[ext_resource type="Script" path="res://scripts/ending_celebration.gd" id="16_ending"]
-[ext_resource type="Script" path="res://scripts/ambient_ecosystem.gd" id="17_ambient"]
-[ext_resource type="Script" path="res://scripts/valley_environment.gd" id="18_valley"]
+[ext_resource type="Script" uid="uid://cfdxyiu6a2nif" path="res://scripts/hud.gd" id="6_hud"]
+[ext_resource type="Script" uid="uid://c1thmwmkipmes" path="res://scripts/purification_aura.gd" id="7_aura"]
+[ext_resource type="Script" uid="uid://bgrgjwglnvjsx" path="res://scripts/corrupted_spirit.gd" id="8_spirit"]
+[ext_resource type="Script" uid="uid://d1wyt7yavf8br" path="res://scripts/corruption_component.gd" id="9_corp"]
+[ext_resource type="Script" uid="uid://c6yu1lyw5f2bs" path="res://scripts/building_plot.gd" id="10_plot"]
+[ext_resource type="Script" uid="uid://cvu4w1b5vkoef" path="res://scripts/resource_node.gd" id="11_res"]
+[ext_resource type="Script" uid="uid://b4cicxookpvq7" path="res://scripts/worker.gd" id="12_worker"]
+[ext_resource type="Script" uid="uid://crnjvoqcs16s8" path="res://scripts/night_wave_spawner.gd" id="13_spawner"]
+[ext_resource type="Script" uid="uid://bsfiho4f57hit" path="res://scripts/stupa.gd" id="14_stupa"]
+[ext_resource type="Script" uid="uid://1t2qhxms5ugh" path="res://scripts/ending_celebration.gd" id="16_ending"]
+[ext_resource type="Script" uid="uid://kxinhqy6tpva" path="res://scripts/ambient_ecosystem.gd" id="17_ambient"]
+[ext_resource type="Script" uid="uid://45eci67ytypm" path="res://scripts/valley_environment.gd" id="18_valley"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hw2ex"]
 size = Vector2(95, 94)
@@ -25,124 +25,122 @@ radius = 140.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_spirit"]
 radius = 28.0
 
-[node name="SamyeMonastery" type="Node2D"]
+[node name="SamyeMonastery" type="Node2D" unique_id=1591454248]
 y_sort_enabled = true
 
-[node name="DayNightLighting" type="CanvasModulate" parent="."]
+[node name="DayNightLighting" type="CanvasModulate" parent="." unique_id=686305937]
 script = ExtResource("2_light")
 
-[node name="NightWaveSpawner" type="Node" parent="."]
+[node name="NightWaveSpawner" type="Node" parent="." unique_id=1141941647]
 script = ExtResource("13_spawner")
 
-[node name="Ground" type="ColorRect" parent="."]
+[node name="Ground" type="ColorRect" parent="." unique_id=240381691]
 z_index = -2
 offset_left = -3000.0
 offset_top = -3000.0
 offset_right = 3000.0
 offset_bottom = 3000.0
-color = Color(0.24, 0.42, 0.30, 1)
+color = Color(0.24, 0.42, 0.3, 1)
 
-[node name="ValleyEnvironment" type="Node2D" parent="."]
+[node name="ValleyEnvironment" type="Node2D" parent="." unique_id=457197748]
 script = ExtResource("18_valley")
 
-[node name="AmbientEcosystem" type="Node2D" parent="."]
+[node name="AmbientEcosystem" type="Node2D" parent="." unique_id=780123160]
 script = ExtResource("17_ambient")
 
-[node name="GreatStupa" type="Area2D" parent="."]
+[node name="GreatStupa" type="Area2D" parent="." unique_id=1997997560]
 position = Vector2(576, 110)
 script = ExtResource("14_stupa")
 
-[node name="ForestTree1" type="Area2D" parent="."]
+[node name="ForestTree1" type="Area2D" parent="." unique_id=1429699031]
 position = Vector2(95, 220)
 script = ExtResource("11_res")
 
-[node name="ForestTree2" type="Area2D" parent="."]
+[node name="ForestTree2" type="Area2D" parent="." unique_id=1450803326]
 position = Vector2(45, 345)
 script = ExtResource("11_res")
 
-[node name="ForestTree3" type="Area2D" parent="."]
+[node name="ForestTree3" type="Area2D" parent="." unique_id=1175658723]
 position = Vector2(115, 470)
 script = ExtResource("11_res")
 
-[node name="ForestTree4" type="Area2D" parent="."]
+[node name="ForestTree4" type="Area2D" parent="." unique_id=1942121793]
 position = Vector2(215, 585)
 script = ExtResource("11_res")
 
-[node name="ForestTree5" type="Area2D" parent="."]
+[node name="ForestTree5" type="Area2D" parent="." unique_id=465166632]
 position = Vector2(-55, 270)
 script = ExtResource("11_res")
 
-[node name="ForestTree6" type="Area2D" parent="."]
+[node name="ForestTree6" type="Area2D" parent="." unique_id=79634148]
 position = Vector2(-45, 440)
 script = ExtResource("11_res")
 
-[node name="ForestTree7" type="Area2D" parent="."]
+[node name="ForestTree7" type="Area2D" parent="." unique_id=1321831860]
 position = Vector2(280, 125)
 script = ExtResource("11_res")
 
-[node name="ForestTree8" type="Area2D" parent="."]
+[node name="ForestTree8" type="Area2D" parent="." unique_id=923017041]
 position = Vector2(880, 125)
 script = ExtResource("11_res")
 
-[node name="ForestTree9" type="Area2D" parent="."]
+[node name="ForestTree9" type="Area2D" parent="." unique_id=1470952605]
 position = Vector2(-120, 140)
 script = ExtResource("11_res")
 
-[node name="ForestTree10" type="Area2D" parent="."]
+[node name="ForestTree10" type="Area2D" parent="." unique_id=1884341461]
 position = Vector2(80, 620)
 script = ExtResource("11_res")
 
-[node name="StoneQuarry1" type="Area2D" parent="."]
+[node name="StoneQuarry1" type="Area2D" parent="." unique_id=1123730987]
 position = Vector2(1050, 210)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="StoneQuarry2" type="Area2D" parent="."]
+[node name="StoneQuarry2" type="Area2D" parent="." unique_id=933987470]
 position = Vector2(1110, 355)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="StoneQuarry3" type="Area2D" parent="."]
+[node name="StoneQuarry3" type="Area2D" parent="." unique_id=2007120053]
 position = Vector2(1030, 485)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="StoneQuarry4" type="Area2D" parent="."]
+[node name="StoneQuarry4" type="Area2D" parent="." unique_id=2113918908]
 position = Vector2(925, 590)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="StoneQuarry5" type="Area2D" parent="."]
+[node name="StoneQuarry5" type="Area2D" parent="." unique_id=1299039826]
 position = Vector2(1210, 275)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="StoneQuarry6" type="Area2D" parent="."]
+[node name="StoneQuarry6" type="Area2D" parent="." unique_id=1907965243]
 position = Vector2(1200, 445)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="StoneQuarry7" type="Area2D" parent="."]
+[node name="StoneQuarry7" type="Area2D" parent="." unique_id=379910979]
 position = Vector2(1090, 110)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="StoneQuarry8" type="Area2D" parent="."]
+[node name="StoneQuarry8" type="Area2D" parent="." unique_id=1384705381]
 position = Vector2(1065, 620)
 script = ExtResource("11_res")
 resource_type = 1
 
-[node name="CentralUtseTemple" type="Area2D" parent="."]
+[node name="CentralUtseTemple" type="Area2D" parent="." unique_id=1389382764]
 position = Vector2(576, 330)
 script = ExtResource("10_plot")
 building_name = "Central Utse Temple (Mount Meru)"
-wood_required = 30.0
-stone_required = 40.0
 plot_size = Vector2(180, 180)
 is_central_temple = true
 architecture_style = 1
 
-[node name="WestTemple" type="Area2D" parent="."]
+[node name="WestTemple" type="Area2D" parent="." unique_id=1150217528]
 position = Vector2(300, 330)
 script = ExtResource("10_plot")
 building_name = "Aryapalo Pavilion (West)"
@@ -151,7 +149,7 @@ stone_required = 20.0
 plot_size = Vector2(120, 120)
 architecture_style = 2
 
-[node name="EastTemple" type="Area2D" parent="."]
+[node name="EastTemple" type="Area2D" parent="." unique_id=2105366059]
 position = Vector2(852, 330)
 script = ExtResource("10_plot")
 building_name = "Jampa Pavilion (East)"
@@ -160,118 +158,118 @@ stone_required = 20.0
 plot_size = Vector2(120, 120)
 architecture_style = 3
 
-[node name="Worker1" type="CharacterBody2D" parent="."]
+[node name="Worker1" type="CharacterBody2D" parent="." unique_id=481614739]
 position = Vector2(500, 340)
 motion_mode = 1
 script = ExtResource("12_worker")
 
-[node name="Worker2" type="CharacterBody2D" parent="."]
+[node name="Worker2" type="CharacterBody2D" parent="." unique_id=1643941586]
 position = Vector2(650, 340)
 motion_mode = 1
 script = ExtResource("12_worker")
 
-[node name="Worker3" type="CharacterBody2D" parent="."]
+[node name="Worker3" type="CharacterBody2D" parent="." unique_id=680457419]
 position = Vector2(576, 230)
 motion_mode = 1
 script = ExtResource("12_worker")
 
-[node name="Worker4" type="CharacterBody2D" parent="."]
+[node name="Worker4" type="CharacterBody2D" parent="." unique_id=1395373987]
 position = Vector2(576, 430)
 motion_mode = 1
 script = ExtResource("12_worker")
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1610763289]
 position = Vector2(576, 500)
 motion_mode = 1
 script = ExtResource("4_player")
 
-[node name="Sprite2D" type="Sprite2D" parent="Player"]
+[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=178248073]
 texture = ExtResource("5_icon")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1428751167]
 position = Vector2(2.5, 1)
 shape = SubResource("RectangleShape2D_hw2ex")
 
-[node name="Camera2D" type="Camera2D" parent="Player"]
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=978006840]
 position_smoothing_enabled = true
 
-[node name="PurificationAura" type="Area2D" parent="Player"]
+[node name="PurificationAura" type="Area2D" parent="Player" unique_id=313841606]
 script = ExtResource("7_aura")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/PurificationAura"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/PurificationAura" unique_id=499533079]
 shape = SubResource("CircleShape2D_aura")
 
-[node name="WildernessSpirit1" type="CharacterBody2D" parent="."]
+[node name="WildernessSpirit1" type="CharacterBody2D" parent="." unique_id=423843199]
 position = Vector2(60, 80)
 motion_mode = 1
 script = ExtResource("8_spirit")
 
-[node name="Sprite2D" type="Sprite2D" parent="WildernessSpirit1"]
+[node name="Sprite2D" type="Sprite2D" parent="WildernessSpirit1" unique_id=326907037]
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("5_icon")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WildernessSpirit1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WildernessSpirit1" unique_id=565723538]
 shape = SubResource("CircleShape2D_spirit")
 
-[node name="CorruptionComponent" type="Node" parent="WildernessSpirit1"]
+[node name="CorruptionComponent" type="Node" parent="WildernessSpirit1" unique_id=922470249]
 script = ExtResource("9_corp")
 max_corruption = 80.0
 
-[node name="WildernessSpirit2" type="CharacterBody2D" parent="."]
+[node name="WildernessSpirit2" type="CharacterBody2D" parent="." unique_id=404296411]
 position = Vector2(1100, 600)
 motion_mode = 1
 script = ExtResource("8_spirit")
 
-[node name="Sprite2D" type="Sprite2D" parent="WildernessSpirit2"]
+[node name="Sprite2D" type="Sprite2D" parent="WildernessSpirit2" unique_id=1274316269]
 scale = Vector2(0.55, 0.55)
 texture = ExtResource("5_icon")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WildernessSpirit2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WildernessSpirit2" unique_id=1106580921]
 shape = SubResource("CircleShape2D_spirit")
 
-[node name="CorruptionComponent" type="Node" parent="WildernessSpirit2"]
+[node name="CorruptionComponent" type="Node" parent="WildernessSpirit2" unique_id=1529375666]
 script = ExtResource("9_corp")
 max_corruption = 90.0
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1595734315]
 script = ExtResource("6_hud")
 
-[node name="MarginContainer" type="MarginContainer" parent="HUD"]
+[node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=1059646659]
 offset_right = 440.0
 offset_bottom = 160.0
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/MarginContainer" unique_id=427303988]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="PhaseLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer"]
+[node name="PhaseLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=360772737]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Day 1 — Day (Workers Building)"
 
-[node name="TimeLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer"]
+[node name="TimeLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=1150401517]
 layout_mode = 2
 text = "Time Left: 00:45"
 
-[node name="FoundationLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer"]
+[node name="FoundationLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=1632062119]
 layout_mode = 2
 text = "Samye Temples: 0 / 3 Completed"
 
-[node name="SanctityLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer"]
+[node name="SanctityLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=1508841838]
 layout_mode = 2
 text = "Sanctity: 100 / 100 | 🛕 Stupa Protectors: 0"
 
-[node name="ControlsLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer"]
+[node name="ControlsLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=864579552]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.45, 0.95)
 text = "[WASD]: Move | [SPACE]: Chant Mantra (Doubles Workers for 3s!)"
 
-[node name="EndingCelebrationLayer" type="CanvasLayer" parent="."]
+[node name="EndingCelebrationLayer" type="CanvasLayer" parent="." unique_id=569095213]
 layer = 100
 
-[node name="EndingCelebration" type="Control" parent="EndingCelebrationLayer"]
+[node name="EndingCelebration" type="Control" parent="EndingCelebrationLayer" unique_id=576529611]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
